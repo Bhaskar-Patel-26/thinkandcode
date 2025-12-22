@@ -1,0 +1,10 @@
+@import "tailwindcss";
+
+body {
+    font-family: Arial, Helvetica, sans-serif;
+  }
+  
+  /* Smooth scrolling for in-page anchor links */
+  html {
+    scroll-behavior: smooth;
+  }
