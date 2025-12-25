@@ -1,5 +1,11 @@
 import Link from "next/link";
 
+export const metadata = {
+  title: "Affiliate Disclosure",
+  description:
+    "Learn how Think And Code uses affiliate links and maintains content transparency.",
+};
+
 export default function AffiliateDisclosurePage() {
   return (
     <main className="w-full">

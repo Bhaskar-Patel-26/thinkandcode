@@ -1,6 +1,6 @@
-import BlogCard from "@/components/BlogCard";
-import CTA from "@/components/CTA";
-import Hero from "@/components/Hero";
+import BlogCard from "./components/BlogCard";
+import CTA from "./components/CTA";
+import Hero from "./components/Hero";
 import Link from "next/link";
 
 export default function Home() {
@@ -14,7 +14,7 @@ export default function Home() {
         {/* Decorative elements */}
         <div className="absolute top-0 left-0 w-full h-px bg-linear-to-r from-transparent via-slate-200 to-transparent"></div>
         <div className="absolute -top-24 -right-24 h-64 w-64 rounded-full bg-indigo-500/5 blur-3xl"></div>
-        
+
         <div className="max-w-7xl mx-auto px-6 relative z-10">
           <div className="text-center mb-16">
             <h2 className="text-4xl font-extrabold text-slate-900 mb-4">
@@ -80,7 +80,7 @@ export default function Home() {
         <div className="max-w-7xl mx-auto px-6">
           <div className="bg-linear-to-br from-indigo-50 to-slate-50 rounded-3xl p-12 text-center border border-indigo-100 shadow-sm relative overflow-hidden group">
             <div className="absolute top-0 right-0 -mt-10 -mr-10 h-40 w-40 bg-indigo-500/5 rounded-full blur-2xl group-hover:bg-indigo-500/10 transition-colors"></div>
-            
+
             <h2 className="text-4xl font-extrabold text-slate-900 mb-6">
               Project Ideas for Practice
             </h2>
@@ -105,7 +105,7 @@ export default function Home() {
       {/* BLOG PREVIEW */}
       <section className="py-24 bg-slate-50 relative overflow-hidden">
         <div className="absolute top-0 right-0 w-full h-px bg-linear-to-r from-transparent via-slate-200 to-transparent"></div>
-        
+
         <div className="max-w-7xl mx-auto px-6 relative z-10">
           <div className="flex flex-col md:flex-row justify-between items-end mb-16 gap-6">
             <div className="max-w-2xl">
@@ -117,31 +117,31 @@ export default function Home() {
                 Fresh insights, tutorials, and deep dives into the world of frontend development.
               </p>
             </div>
-            
+
             <Link
               href="/blog"
               className="text-indigo-600 font-bold hover:text-indigo-700 transition-colors flex items-center gap-2 group"
             >
-              Read All Articles 
+              Read All Articles
               <span className="group-hover:translate-x-1 transition-transform">→</span>
             </Link>
           </div>
 
           <div className="grid md:grid-cols-3 gap-8">
-            <BlogCard 
-              title="Building Scalable React Apps" 
+            <BlogCard
+              title="Building Scalable React Apps"
               excerpt="Learn the patterns and practices that help you maintain large-scale React projects."
               date="Oct 24, 2023"
               to="/blog"
             />
-            <BlogCard 
-              title="Mastering Modern CSS Layouts" 
+            <BlogCard
+              title="Mastering Modern CSS Layouts"
               excerpt="Grid, Flexbox, and Container Queries explained with practical examples."
               date="Oct 20, 2023"
               to="/blog"
             />
-            <BlogCard 
-              title="Next.js Performance Tips" 
+            <BlogCard
+              title="Next.js Performance Tips"
               excerpt="Optimize your Next.js application for lightning fast load times and better UX."
               date="Oct 15, 2023"
               to="/blog"
@@ -159,9 +159,9 @@ export default function Home() {
                 Why <span className="text-indigo-600">Think And Code</span>?
               </h2>
               <p className="text-slate-600 text-xl leading-relaxed mb-8">
-                We believe that learning to code shouldn't be overwhelming. Think And Code focuses on clarity, practical learning, and real-world examples — not fluff. 
+                We believe that learning to code shouldn't be overwhelming. Think And Code focuses on clarity, practical learning, and real-world examples — not fluff.
               </p>
-              
+
               <ul className="space-y-4 mb-10">
                 {[
                   "Clear, jargon-free explanations",
@@ -187,7 +187,7 @@ export default function Home() {
                 Learn more about our philosophy
               </Link>
             </div>
-            
+
             <div className="lg:w-1/2 relative">
               <div className="absolute -inset-4 bg-indigo-500/10 rounded-3xl blur-2xl transform -rotate-2"></div>
               <div className="relative bg-slate-900 rounded-3xl p-8 shadow-2xl border border-slate-800 transform rotate-1">
@@ -202,7 +202,7 @@ export default function Home() {
                   <p className="text-slate-300 ml-4">approach: "Practical & applied",</p>
                   <p className="text-slate-300 ml-4">goal: "Master modern web development"</p>
                   <p className="text-indigo-400">{"};"}</p>
-                  
+
                   <div className="pt-4 border-t border-slate-800 mt-6">
                     <p className="text-emerald-400">// Ready to start?</p>
                     <p className="text-slate-300">npm <span className="text-indigo-400">install</span> knowledge</p>

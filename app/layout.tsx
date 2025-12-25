@@ -1,0 +1,57 @@
+import "./globals.css";
+import Navbar from "./components/Navbar";
+import Footer from "./components/Footer";
+
+export const metadata = {
+  title: "Think And Code",
+  description: 
+    "Think And Code: A comprehensive coding learning platform for developers featuring in-depth tutorials, expert-written blogs, and resources to help you master programming skills and advance your career.",
+  metadataBase: new URL("https://thinkandcode.in"),
+  icons: {
+    icon: "../public/logo_white.png",
+  },
+  keywords: ["thinkandcode", "thinkandcode.in", "ThinkAndCode", "ThinkAndCode.in", "Think And Code", "think and code", "Think N Code", "think n code", "Full Stack", "MERN", "ReactJs", "NextJS", "Coding", "Learning", "Programming", "Tutorials", "Blogs", "Resources"],
+  authors: [
+    {
+      name: "Think and Code",
+      url: "https://thinkandcode.in/",
+    },
+  ],
+
+  openGraph: {
+    title: "Think And Code",
+    description:
+      "Learn JavaScript, React, and frontend development with practical tutorials and guides.",
+    url: "https://thinkandcode.in",
+    siteName: "Think And Code",
+    locale: "en_IN",
+    type: "website",
+    images: [
+      {
+        url: "../public/logo_white.png",
+        width: 1200,
+        height: 630,
+        alt: "Think And Code",
+      },
+    ],
+  },
+
+  robots: {
+    index: true,
+    follow: true,
+  },
+};
+
+export default function RootLayout({ children }) {
+  return (
+    <html lang="en">
+      <body className="bg-slate-950 flex flex-col min-h-screen">
+        <Navbar />
+        <main className="flex-grow">
+          {children}
+        </main>
+        <Footer />
+      </body>
+    </html>
+  );
+}

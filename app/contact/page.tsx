@@ -1,4 +1,10 @@
-import CTA from "@/components/CTA";
+import CTA from "../components/CTA";
+
+export const metadata = {
+  title: "Contact Us",
+  description:
+    "Get in touch with Think And Code for questions, feedback, or collaboration opportunities.",
+};
 
 export default function ContactPage() {
   return (

@@ -1,5 +1,11 @@
 import Link from "next/link";
-import BlogCard from "@/components/BlogCard";
+import BlogCard from "../components/BlogCard";
+
+export const metadata = {
+  title: "Blog & Tutorials",
+  description: 
+    "Read tutorials, guides, and insights on JavaScript, React, and frontend development.",
+};
 
 export default function BlogPage() {
   return (
@@ -15,8 +21,7 @@ export default function BlogPage() {
             Blog <span className="text-indigo-400">&</span> Articles
           </h1>
           <p className="text-lg md:text-xl text-slate-300 max-w-3xl mx-auto">
-            Discover tutorials, guides, and insights on JavaScript, React, and
-            frontend development.
+            Discover tutorials, guides, and insights on JavaScript, React, and frontend development.
           </p>
         </div>
       </section>

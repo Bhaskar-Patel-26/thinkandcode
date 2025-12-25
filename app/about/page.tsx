@@ -1,4 +1,10 @@
-import CTA from "@/components/CTA";
+import CTA from "../components/CTA";
+
+export const metadata = {
+  title: "About Think And Code",
+  description:
+    "Learn more about Think And Code, our mission, and how we help developers grow their skills.",
+};
 
 export default function AboutPage() {
   return (

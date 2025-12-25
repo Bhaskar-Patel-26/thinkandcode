@@ -1,5 +1,11 @@
 import Link from "next/link";
 
+export const metadata = {
+  title: "Privacy Policy",
+  description:
+    "Read Think And Code's privacy policy to understand how we collect and protect user data.",
+};
+
 export default function PrivacyPolicyPage() {
   return (
     <main className="w-full">

@@ -1,5 +1,11 @@
 import Link from "next/link";
 
+export const metadata = {
+  title: "Terms and Conditions",
+  description:
+    "Review the terms and conditions governing the use of Think And Code.",
+};
+
 export default function TermsPage() {
   return (
     <main className="w-full">

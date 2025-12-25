@@ -1,5 +1,11 @@
 import Link from "next/link";
 
+export const metadata = {
+  title: "Disclaimer",
+  description:
+    "Read the disclaimer for Think And Code regarding content accuracy and liability.",
+};
+
 export default function DisclaimerPage() {
   return (
     <main className="w-full">
