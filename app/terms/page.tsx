@@ -98,7 +98,12 @@ export default function TermsPage() {
 
 /* ---------- Component ---------- */
 
-function TermSection({ title, content }) {
+interface TermSectionProps {
+  title: string;
+  content: string;
+}
+
+function TermSection({ title, content }: TermSectionProps) {
   return (
     <div className="p-6 border rounded-lg bg-white">
       <h2 className="text-xl font-semibold mb-3">{title}</h2>

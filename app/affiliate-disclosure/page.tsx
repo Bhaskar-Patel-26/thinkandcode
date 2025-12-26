@@ -116,7 +116,12 @@ export default function AffiliateDisclosurePage() {
 
 /* ---------- Component ---------- */
 
-function AffiliateSection({ title, content }) {
+interface AffiliateSectionProps {
+  title: string;
+  content: string;
+}
+
+function AffiliateSection({ title, content }: AffiliateSectionProps) {
   return (
     <div className="p-6 border rounded-lg bg-white">
       <h2 className="text-xl font-semibold mb-3">{title}</h2>

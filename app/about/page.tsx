@@ -108,9 +108,12 @@ export default function AboutPage() {
   );
 }
 
-/* ---------- Components ---------- */
+interface CardProps {
+  title: string;
+  description: string;
+}
 
-function InfoCard({ title, description }) {
+function InfoCard({ title, description }: CardProps) {
   return (
     <div className="p-6 border rounded-lg bg-white">
       <h3 className="text-xl font-semibold mb-3">{title}</h3>
@@ -119,7 +122,7 @@ function InfoCard({ title, description }) {
   );
 }
 
-function ContentCard({ title, description }) {
+function ContentCard({ title, description }: CardProps) {
   return (
     <div className="p-6 border rounded-lg bg-gray-50">
       <h3 className="text-xl font-semibold mb-2">{title}</h3>

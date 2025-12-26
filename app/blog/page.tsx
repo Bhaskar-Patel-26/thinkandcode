@@ -3,7 +3,7 @@ import BlogCard from "../components/BlogCard";
 
 export const metadata = {
   title: "Blog & Tutorials",
-  description: 
+  description:
     "Read tutorials, guides, and insights on JavaScript, React, and frontend development.",
 };
 
@@ -50,7 +50,7 @@ export default function BlogPage() {
             />
           </div>
 
-          {false === 0 && (
+          {[].length === 0 && (
             <div className="text-center py-20">
               <p className="text-gray-600 text-lg">
                 No blog posts available yet. Check back soon!

@@ -122,7 +122,12 @@ export default function PrivacyPolicyPage() {
 
 /* ---------- Component ---------- */
 
-function PrivacySection({ title, content }) {
+interface PrivacySectionProps {
+  title: string;
+  content: string;
+}
+
+function PrivacySection({ title, content }: PrivacySectionProps) {
   return (
     <div className="p-6 border rounded-lg bg-white">
       <h2 className="text-xl font-semibold mb-3">{title}</h2>

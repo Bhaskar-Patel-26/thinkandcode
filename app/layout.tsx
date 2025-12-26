@@ -4,7 +4,7 @@ import Footer from "./components/Footer";
 
 export const metadata = {
   title: "Think And Code",
-  description: 
+  description:
     "Think And Code: A comprehensive coding learning platform for developers featuring in-depth tutorials, expert-written blogs, and resources to help you master programming skills and advance your career.",
   metadataBase: new URL("https://thinkandcode.in"),
   icons: {
@@ -42,7 +42,8 @@ export const metadata = {
   },
 };
 
-export default function RootLayout({ children }) {
+import React from 'react';
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
       <body className="bg-slate-950 flex flex-col min-h-screen">

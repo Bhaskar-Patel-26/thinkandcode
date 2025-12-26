@@ -1,4 +1,5 @@
 import CTA from "../components/CTA";
+import React from 'react';
 
 export const metadata = {
   title: "Contact Us",
@@ -135,7 +136,24 @@ export default function ContactPage() {
 
 /* ---------- Components ---------- */
 
-function ContactCard({ icon, title, description, contactInfo }) {
+interface ContactCardProps {
+  icon: React.ReactNode;
+  title: string;
+  description: string;
+  contactInfo: React.ReactNode;
+}
+
+interface ContactReasonProps {
+  title: string;
+  description: string;
+}
+
+interface FAQItemProps {
+  question: string;
+  answer: string;
+}
+
+function ContactCard({ icon, title, description, contactInfo }: ContactCardProps) {
   return (
     <div className="p-6 border rounded-lg bg-white">
       <div className="text-4xl mb-4">{icon}</div>
@@ -146,7 +164,7 @@ function ContactCard({ icon, title, description, contactInfo }) {
   );
 }
 
-function ContactReason({ title, description }) {
+function ContactReason({ title, description }: ContactReasonProps) {
   return (
     <div className="flex items-start gap-3">
       <div className="shrink-0 w-6 h-6 rounded-full bg-indigo-100 flex items-center justify-center mt-1">
@@ -160,7 +178,7 @@ function ContactReason({ title, description }) {
   );
 }
 
-function FAQItem({ question, answer }) {
+function FAQItem({ question, answer }: FAQItemProps) {
   return (
     <div className="p-6 border rounded-lg bg-gray-50">
       <h3 className="text-lg font-semibold mb-2">Q: {question}</h3>

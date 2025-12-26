@@ -1,6 +1,13 @@
 import Link from "next/link";
 
-const BlogCard = ({ title, excerpt, date, to }) => {
+interface BlogCardProps {
+  title: string;
+  excerpt: string;
+  date: string;
+  to: string;
+}
+
+const BlogCard = ({ title, excerpt, date, to }: BlogCardProps) => {
   return (
     <div className="group p-8 bg-white border border-slate-200 rounded-2xl hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col h-full">
       <div className="mb-6 flex items-center justify-between">

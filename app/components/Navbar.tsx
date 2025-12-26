@@ -25,7 +25,7 @@ const Navbar = () => {
         { name: "Contact", href: "/contact" },
     ];
 
-    const isActive = (path) => {
+    const isActive = (path: string) => {
         if (path === "/") {
             return pathname === "/";
         }

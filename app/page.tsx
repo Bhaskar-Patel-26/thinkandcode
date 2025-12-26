@@ -220,9 +220,16 @@ export default function Home() {
   );
 }
 
+import React from 'react';
 /* ---------- Components ---------- */
 
-function Feature({ title, description, icon }) {
+interface FeatureProps {
+  title: string;
+  description: string;
+  icon: React.ReactNode;
+}
+
+function Feature({ title, description, icon }: FeatureProps) {
   return (
     <div className="group p-8 bg-white border border-slate-200 rounded-2xl hover:shadow-xl hover:-translate-y-2 transition-all duration-300">
       <div className="w-14 h-14 bg-indigo-50 rounded-xl flex items-center justify-center text-indigo-600 mb-6 group-hover:bg-indigo-500 group-hover:text-white transition-colors duration-300">
@@ -236,7 +243,13 @@ function Feature({ title, description, icon }) {
   );
 }
 
-function Card({ title, description, badge }) {
+interface CardProps {
+  title: string;
+  description: string;
+  badge?: string;
+}
+
+function Card({ title, description, badge }: CardProps) {
   return (
     <div className="group p-10 bg-white/5 border border-white/10 rounded-3xl hover:bg-white/10 transition-all duration-300 backdrop-blur-sm">
       {badge && (

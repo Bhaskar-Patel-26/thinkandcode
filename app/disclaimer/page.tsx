@@ -103,7 +103,12 @@ export default function DisclaimerPage() {
 
 /* ---------- Component ---------- */
 
-function DisclaimerSection({ title, content }) {
+interface DisclaimerSectionProps {
+  title: string;
+  content: string;
+}
+
+function DisclaimerSection({ title, content }: DisclaimerSectionProps) {
   return (
     <div className="p-6 border rounded-lg bg-white">
       <h2 className="text-xl font-semibold mb-3">{title}</h2>
