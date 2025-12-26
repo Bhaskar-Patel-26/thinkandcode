@@ -1,4 +1,4 @@
-import prisma from '../configs/prisma'
+import prisma from '../../lib/prisma'
 
 export const metadata = {
   robots: {
