@@ -2,7 +2,11 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import prisma from "@/lib/prisma";
 
-export async function generateMetadata({ params }) {
+interface Props {
+    params: Promise<{ slug: string }>;
+}
+
+export async function generateMetadata({ params }: Props) {
     const { slug } = await params;
     const post = await prisma.post.findUnique({
         where: { slug },
@@ -20,7 +24,7 @@ export async function generateMetadata({ params }) {
     };
 }
 
-export default async function BlogPostPage({ params }) {
+export default async function BlogPostPage({ params }: Props) {
     const { slug } = await params;
     const post = await prisma.post.findUnique({
         where: { slug },
