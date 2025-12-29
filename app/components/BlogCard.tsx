@@ -22,7 +22,7 @@ const BlogCard = ({ title, excerpt, date, to }: BlogCardProps) => {
       <p className="text-slate-600 leading-relaxed mb-6 grow">{excerpt}</p>
       <Link
         href={to}
-        className="inline-flex items-center gap-1 text-slate-900 font-bold group/link"
+        className="inline-flex items-center gap-1 text-slate-900 font-bold group/link bg-amber-100 px-4 py-2 rounded-lg hover:bg-amber-200 transition w-fit mt-auto"
       >
         Read More
         <span className="group-hover/link:translate-x-1 transition-transform">

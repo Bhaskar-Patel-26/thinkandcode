@@ -24,3 +24,37 @@ body {
   .animate-fadeIn {
     animation: fadeIn 0.2s ease-out;
   }
+
+  /* Content */
+  .blog-content h1 {
+    font-size: 2.25rem;
+    font-weight: 700;
+    margin: 2rem 0 1rem;
+  }
+  
+  .blog-content h2 {
+    font-size: 1.75rem;
+    font-weight: 600;
+    margin: 2rem 0 1rem;
+  }
+  
+  .blog-content p {
+    line-height: 1.75;
+    margin: 1rem 0;
+    color: #334155; /* slate-700 */
+  }
+  
+  .blog-content ul {
+    padding-left: 1.5rem;
+    list-style: disc;
+  }
+  
+  .blog-content pre {
+    padding: 1rem;
+    border-radius: 0.5rem;
+    overflow-x: auto;
+  }
+  
+  .blog-content code {
+    background-color: transparent;
+  }

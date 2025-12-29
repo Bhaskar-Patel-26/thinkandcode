@@ -1,5 +1,6 @@
 import Link from "next/link";
 import BlogCard from "../components/BlogCard";
+import prisma from "@/lib/prisma";
 
 export const metadata = {
   title: "Blog & Tutorials",
@@ -7,7 +8,10 @@ export const metadata = {
     "Read tutorials, guides, and insights on JavaScript, React, and frontend development.",
 };
 
-export default function BlogPage() {
+export default async function BlogPage() {
+  const posts = await prisma.post.findMany();
+  console.log(posts)
+
   return (
     <main className="w-full">
       {/* HERO SECTION */}
@@ -30,27 +34,18 @@ export default function BlogPage() {
       <section className="py-20 bg-gray-50">
         <div className="max-w-6xl mx-auto px-6">
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-            <BlogCard
-              title="Building Scalable React Apps"
-              excerpt="Learn the patterns and practices that help you maintain large-scale React projects."
-              date="Oct 24, 2023"
-              to="/blog"
-            />
-            <BlogCard
-              title="Mastering Modern CSS Layouts"
-              excerpt="Grid, Flexbox, and Container Queries explained with practical examples."
-              date="Oct 20, 2023"
-              to="/blog"
-            />
-            <BlogCard
-              title="Next.js Performance Tips"
-              excerpt="Optimize your Next.js application for lightning fast load times and better UX."
-              date="Oct 15, 2023"
-              to="/blog"
-            />
+            {posts.map((post)=> (
+              <BlogCard
+                key={post.id}
+                title={post.title}
+                excerpt={post.excerpt || ""}
+                date={post.createdAt.toLocaleDateString()}
+                to={`blog/${post.slug}`}
+              />
+            ))}
           </div>
 
-          {[].length === 0 && (
+          {posts.length === 0 && (
             <div className="text-center py-20">
               <p className="text-gray-600 text-lg">
                 No blog posts available yet. Check back soon!
