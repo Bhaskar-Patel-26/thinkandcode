@@ -35,6 +35,8 @@ const Navbar = () => {
     // Check if we're on a page that needs a solid navbar background
     const needsSolidNav = isScrolled;
 
+    if (pathname === "/new-year") return null;
+
     return (
         <nav
             className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${needsSolidNav
