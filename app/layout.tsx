@@ -1,4 +1,5 @@
 import "./globals.css";
+import Script from "next/script";
 import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
 import { Analytics } from "@vercel/analytics/next"
@@ -47,6 +48,39 @@ import React from 'react';
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
+      <head>
+        {/* 1️⃣ Ezoic Privacy Consent Scripts */}
+        <Script
+          id="ezoic-privacy-1"
+          strategy="beforeInteractive"
+          src="https://cmp.gatekeeperconsent.com/min.js"
+          data-cfasync="false"
+        />
+        <Script
+          id="ezoic-privacy-2"
+          strategy="beforeInteractive"
+          src="https://the.gatekeeperconsent.com/cmp.min.js"
+          data-cfasync="false"
+        />
+
+        {/* 2️⃣ Ezoic Core Script */}
+        <Script
+          id="ezoic-core"
+          strategy="afterInteractive"
+          src="//www.ezojs.com/ezoic/sa.min.js"
+          async
+        />
+        <Script
+          id="ezoic-init"
+          strategy="afterInteractive"
+          dangerouslySetInnerHTML={{
+            __html: `
+              window.ezstandalone = window.ezstandalone || {};
+              ezstandalone.cmd = ezstandalone.cmd || [];
+            `,
+          }}
+        />
+      </head>
       <body className="bg-slate-950 flex flex-col min-h-screen">
         <Navbar />
         <main className="flex-grow">
