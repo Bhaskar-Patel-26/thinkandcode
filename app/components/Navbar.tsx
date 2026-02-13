@@ -35,7 +35,7 @@ const Navbar = () => {
     // Check if we're on a page that needs a solid navbar background
     const needsSolidNav = isScrolled;
 
-    if (pathname === "/new-year") return null;
+    if (pathname === "/new-year" || pathname === "/happy-valentine-day") return null;
 
     return (
         <nav

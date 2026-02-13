@@ -1,8 +1,11 @@
+"use client";
 import React from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 
 const Footer = () => {
     const currentYear = new Date().getFullYear();
+    const pathname = usePathname();
 
     const footerLinks = [
         { name: "About", href: "/about" },
@@ -12,6 +15,8 @@ const Footer = () => {
         { name: "Disclaimer", href: "/disclaimer" },
         { name: "Affiliate Disclosure", href: "/affiliate-disclosure" },
     ];
+
+    if (pathname === "/happy-valentine-day") return null;
 
     return (
         <footer className="relative z-10 border-t border-white/10 py-6 text-center text-sm text-slate-400 bg-slate-950">
