@@ -29,3 +29,67 @@ enum PostStatus {
   DRAFT
   PUBLISHED
 }
+
+enum QuestionType {
+  MCQ
+  TRUE_FALSE
+  SHORT_ANSWER
+}
+
+model Quiz {
+  id               String           @id @default(uuid())
+  code             String           @unique // Unique short code e.g. QZ-8821
+  title            String
+  description      String?          @db.Text
+  subject          String?
+  difficulty       String?          @default("Medium") // Easy, Medium, Hard
+  timeLimitMinutes Int?             @default(0) // 0 means no time limit
+  isPublished      Boolean          @default(true)
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @updatedAt
+
+  questions        Question[]
+  submissions      QuizSubmission[]
+}
+
+model Question {
+  id            String             @id @default(uuid())
+  quizId        String
+  quiz          Quiz               @relation(fields: [quizId], references: [id], onDelete: Cascade)
+  questionText  String             @db.Text
+  type          QuestionType       @default(MCQ)
+  options       Json               // Array of option strings for MCQ/TRUE_FALSE e.g. ["Option A", "Option B"]
+  correctAnswer String             @db.Text // String matching correct choice or reference text
+  explanation   String?            @db.Text
+  points        Int                @default(1)
+  order         Int                @default(0)
+  createdAt     DateTime           @default(now())
+
+  studentAnswers SubmissionAnswer[]
+}
+
+model QuizSubmission {
+  id               String             @id @default(uuid())
+  quizId           String
+  quiz             Quiz               @relation(fields: [quizId], references: [id], onDelete: Cascade)
+  studentName      String
+  studentEmail     String?
+  score            Float              @default(0)
+  maxScore         Float              @default(0)
+  timeTakenSeconds Int                @default(0)
+  submittedAt      DateTime           @default(now())
+
+  answers          SubmissionAnswer[]
+}
+
+model SubmissionAnswer {
+  id            String         @id @default(uuid())
+  submissionId  String
+  submission    QuizSubmission @relation(fields: [submissionId], references: [id], onDelete: Cascade)
+  questionId    String
+  question      Question       @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  userAnswer    String         @db.Text
+  isCorrect     Boolean        @default(false)
+  pointsAwarded Float          @default(0)
+  aiFeedback    String?        @db.Text
+}

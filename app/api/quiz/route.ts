@@ -1,0 +1,41 @@
+import { NextResponse } from 'next/server';
+import { getAllQuizzes, createQuiz } from '@/lib/quiz';
+
+export async function GET() {
+  try {
+    const quizzes = await getAllQuizzes();
+    return NextResponse.json({ success: true, data: quizzes });
+  } catch (error: any) {
+    console.error('Error fetching quizzes:', error);
+    return NextResponse.json(
+      { success: false, error: error.message || 'Failed to fetch quizzes.' },
+      { status: 500 }
+    );
+  }
+}
+
+export async function POST(req: Request) {
+  try {
+    const body = await req.json();
+
+    if (!body.title || !Array.isArray(body.questions) || body.questions.length === 0) {
+      return NextResponse.json(
+        { success: false, error: 'Quiz title and at least 1 question are required.' },
+        { status: 400 }
+      );
+    }
+
+    const quiz = await createQuiz(body);
+    return NextResponse.json({ success: true, data: quiz });
+  } catch (error: any) {
+    console.error('SERVER ERROR in POST /api/quiz:', error);
+    return NextResponse.json(
+      { 
+        success: false, 
+        error: error.message || 'Failed to create quiz.',
+        details: error.stack || String(error)
+      },
+      { status: 500 }
+    );
+  }
+}

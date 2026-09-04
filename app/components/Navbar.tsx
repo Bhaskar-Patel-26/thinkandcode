@@ -11,7 +11,7 @@ const Navbar = () => {
 
     useEffect(() => {
         const handleScroll = () => {
-            setIsScrolled(window.scrollY > 20);
+            setIsScrolled(window.scrollY > 10);
         };
 
         window.addEventListener("scroll", handleScroll);
@@ -21,6 +21,7 @@ const Navbar = () => {
     const navLinks = [
         { name: "Home", href: "/" },
         { name: "Blog", href: "/blog" },
+        { name: "Quiz Hub", href: "/quiz" },
         { name: "About", href: "/about" },
         { name: "Contact", href: "/contact" },
     ];
@@ -32,26 +33,27 @@ const Navbar = () => {
         return pathname.startsWith(path);
     };
 
-    // Check if we're on a page that needs a solid navbar background
-    const needsSolidNav = isScrolled;
-
     if (pathname === "/new-year" || pathname === "/happy-valentine-day") return null;
+
+    // Solid background on non-home pages, when scrolled, or when mobile menu is open
+    const isHomePage = pathname === "/";
+    const needsSolidNav = isScrolled || isMobileMenuOpen || !isHomePage;
 
     return (
         <nav
             className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${needsSolidNav
-                ? "bg-slate-950/95 backdrop-blur-md shadow-lg border-b border-white/10"
+                ? "bg-slate-950/95 backdrop-blur-md shadow-lg border-b border-slate-800/80"
                 : "bg-transparent"
                 }`}
         >
-            <div className="max-w-7xl mx-auto px-6">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6">
                 <div className="flex items-center justify-between h-16">
                     {/* Logo */}
                     <Link href="/" className="flex items-center space-x-2 group">
-                        <div className="relative text-white font-bold text-xl px-3 py-2 rounded-lg">
-                            <Image src="/logo_white.png" alt="Logo" width={50} height={50} />
+                        <div className="relative text-white font-bold text-xl px-2 py-1.5 rounded-lg">
+                            <Image src="/logo_white.png" alt="Logo" width={42} height={42} />
                         </div>
-                        <span className="text-white font-semibold text-lg hidden sm:block">
+                        <span className="text-white font-semibold text-base sm:text-lg">
                             Think And Code
                         </span>
                     </Link>
@@ -62,9 +64,9 @@ const Navbar = () => {
                             <Link
                                 key={link.name}
                                 href={link.href}
-                                className={`relative px-4 py-2 rounded-lg font-medium transition-all duration-200 ${isActive(link.href)
-                                    ? "text-white"
-                                    : "text-slate-300 hover:text-white"
+                                className={`relative px-4 py-2 rounded-lg font-medium text-sm transition-all duration-200 ${isActive(link.href)
+                                    ? "text-white font-semibold"
+                                    : "text-slate-300 hover:text-white hover:bg-white/5"
                                     }`}
                             >
                                 {link.name}
@@ -78,7 +80,7 @@ const Navbar = () => {
                     {/* Mobile Menu Button */}
                     <button
                         onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-                        className="md:hidden text-white p-2 rounded-lg hover:bg-white/10 transition-colors"
+                        className="md:hidden text-white p-2 rounded-lg hover:bg-white/10 transition-colors cursor-pointer"
                         aria-label="Toggle menu"
                     >
                         <svg
@@ -106,17 +108,17 @@ const Navbar = () => {
                     </button>
                 </div>
 
-                {/* Mobile Menu */}
+                {/* Mobile Dropdown Menu */}
                 {isMobileMenuOpen && (
-                    <div className="md:hidden border-t border-white/10 py-4 animate-fadeIn">
-                        <div className="flex flex-col space-y-2">
+                    <div className="md:hidden border-t border-slate-800/80 py-3 bg-slate-950/95 backdrop-blur-xl rounded-2xl mb-3 px-3 shadow-2xl border border-slate-800 animate-fadeIn">
+                        <div className="flex flex-col space-y-1">
                             {navLinks.map((link) => (
                                 <Link
                                     key={link.name}
                                     href={link.href}
                                     onClick={() => setIsMobileMenuOpen(false)}
-                                    className={`px-4 py-2 rounded-lg font-medium transition-all ${isActive(link.href)
-                                        ? "bg-indigo-500/20 text-white border-l-2 border-indigo-400"
+                                    className={`px-4 py-2.5 rounded-xl font-medium text-sm transition-all ${isActive(link.href)
+                                        ? "bg-indigo-600/30 text-white font-semibold border-l-4 border-indigo-400"
                                         : "text-slate-300 hover:bg-white/5 hover:text-white"
                                         }`}
                                 >
