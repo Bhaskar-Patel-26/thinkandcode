@@ -9,28 +9,27 @@ interface BlogCardProps {
 
 const BlogCard = ({ title, excerpt, date, to }: BlogCardProps) => {
   return (
-    <div className="group p-8 bg-white border border-slate-200 rounded-2xl hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col h-full">
-      <div className="mb-6 flex items-center justify-between">
-        <span className="px-3 py-1 bg-indigo-50 text-indigo-600 text-xs font-bold rounded-lg uppercase tracking-wider">
+    <Link
+      href={to}
+      className="group block border-t-2 border-slate-800/80 hover:border-indigo-500 pt-6 pb-4 px-2 transition-all duration-300 font-sans cursor-pointer"
+    >
+      <div className="flex items-center justify-between mb-3">
+        <span className="text-xs font-mono font-semibold text-indigo-400 uppercase tracking-widest">
           Article
         </span>
-        <span className="text-slate-400 text-sm">{date}</span>
+        <span className="text-slate-500 text-xs font-mono">{date}</span>
       </div>
-      <h3 className="text-xl font-bold text-slate-900 mb-4 group-hover:text-indigo-500 transition-colors">
+      <h3 className="text-xl font-bold text-white mb-3 group-hover:text-indigo-300 transition-colors leading-snug">
         {title}
       </h3>
-      <p className="text-slate-600 leading-relaxed mb-6 grow">{excerpt}</p>
-      <Link
-        href={to}
-        className="inline-flex items-center gap-1 text-slate-900 font-bold group/link bg-amber-100 px-4 py-2 rounded-lg hover:bg-amber-200 transition w-fit mt-auto"
-      >
-        Read More
-        <span className="group-hover/link:translate-x-1 transition-transform">
-          →
-        </span>
-      </Link>
-    </div>
+      <p className="text-slate-400 text-sm leading-relaxed mb-4">{excerpt}</p>
+      <div className="flex items-center gap-2 text-indigo-400 font-bold text-sm group-hover:text-indigo-300 transition-colors">
+        <span>Read Article</span>
+        <span className="group-hover:translate-x-1.5 transition-transform duration-200">→</span>
+      </div>
+    </Link>
   );
 };
 
 export default BlogCard;
+

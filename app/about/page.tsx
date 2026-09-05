@@ -1,106 +1,157 @@
 import CTA from "../components/CTA";
+import React from "react";
 
 export const metadata = {
   title: "About Think And Code",
   description:
-    "Learn more about Think And Code, our mission, and how we help developers grow their skills.",
+    "Learn more about Think And Code, our mission, and how we help developers master JavaScript, React, and frontend engineering.",
 };
 
 export default function AboutPage() {
   return (
-    <main className="w-full">
-      {/* HERO SECTION */}
-      <section className="relative overflow-hidden bg-linear-to-br from-slate-950 via-indigo-950 to-slate-900 text-white py-24 text-center h-70">
-        {/* Background glow */}
-        <div className="absolute -top-32 -left-32 h-96 w-96 rounded-full bg-indigo-500/20 blur-3xl"></div>
-        <div className="absolute -bottom-32 -right-32 h-96 w-96 rounded-full bg-cyan-500/20 blur-3xl"></div>
+    <main className="w-full font-sans bg-slate-950 text-white min-h-screen">
+      {/* HEADER SECTION */}
+      <section className="relative overflow-hidden bg-slate-950 pt-28 pb-16 border-b border-slate-900">
+        {/* Background glow lights */}
+        <div className="absolute top-10 left-1/4 w-[500px] h-[350px] bg-indigo-600/10 rounded-full blur-3xl pointer-events-none"></div>
+        <div className="absolute bottom-10 right-1/4 w-[400px] h-[300px] bg-purple-600/10 rounded-full blur-3xl pointer-events-none"></div>
 
-        <div className="relative z-10 max-w-6xl mx-auto px-6">
-          <h1 className="text-6xl md:text-5xl font-extrabold tracking-tight mb-4">
-            About <span className="text-indigo-400">Think And Code</span>
+        <div className="relative z-10 max-w-4xl mx-auto px-6 text-center space-y-6">
+          <h1 className="text-4xl sm:text-6xl lg:text-7xl font-extrabold tracking-tight leading-tight">
+            Think Deeply, <br className="hidden sm:inline" />
+            <span className="bg-clip-text text-transparent bg-gradient-to-r from-indigo-400 via-purple-400 to-pink-400">
+              Code Masterfully.
+            </span>
           </h1>
-          <p className="text-lg md:text-xl text-slate-300 max-w-2xl mx-auto">
-            A learning platform dedicated to making JavaScript, React, and frontend development simple and accessible.
+
+          <p className="text-slate-300 text-base sm:text-xl max-w-3xl mx-auto leading-relaxed">
+            A developer learning platform engineered to make JavaScript, React, and modern frontend development intuitive, practical, and zero-fluff.
           </p>
         </div>
       </section>
 
-      {/* MISSION SECTION */}
-      <section className="pt-20 bg-white">
-        <div className="max-w-6xl mx-auto px-6">
-          <h2 className="text-3xl font-bold text-center mb-12">Our Mission</h2>
+      <div className="max-w-6xl mx-auto px-6 py-20 space-y-24">
+        {/* MISSION SECTION - OPEN 4-COLUMN FEATURE GRID */}
+        <section className="space-y-12">
+          <div className="text-center max-w-2xl mx-auto space-y-3">
+            <h2 className="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">
+              Our Core Mission
+            </h2>
+            <p className="text-slate-400 text-base">
+              We empower developers to move beyond memorizing syntax to building deep, practical engineering mental models.
+            </p>
+          </div>
+
+          <div className="grid md:grid-cols-2 gap-10">
+            <MissionPillar
+              step="01"
+              title="Clear & Practical Tutorials"
+              description="We break down complex computer science concepts into simple, example-driven mental models that you can apply immediately to real codebases."
+            />
+            <MissionPillar
+              step="02"
+              title="Beginner to Production Ready"
+              description="Whether you are starting your coding journey or mastering Next.js 15, our content builds a solid foundation for sustainable career growth."
+            />
+            <MissionPillar
+              step="03"
+              title="Real-World Focus"
+              description="Learn from practical architecture patterns, component design, custom hook abstractions, and real project experience — not just theory."
+            />
+            <MissionPillar
+              step="04"
+              title="AI Assessment Engine"
+              description="Evaluate your technical proficiency using Google Gemini AI auto-graded quizzes, instant score reports, and actionable answer keys."
+            />
+          </div>
+        </section>
+
+        {/* MEET THE CREATOR SPOTLIGHT */}
+        <section className="relative group">
+          <div className="absolute -inset-1 bg-gradient-to-r from-indigo-600/20 via-purple-600/20 to-pink-600/20 rounded-3xl blur-2xl pointer-events-none"></div>
+
+          <div className="relative bg-gradient-to-br from-slate-900/95 via-indigo-950/30 to-slate-900/95 border border-slate-800 rounded-3xl p-8 sm:p-12 backdrop-blur-xl space-y-8">
+            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6 border-b border-slate-800/80 pb-6">
+              <div className="flex items-center gap-4">
+                <div className="w-16 h-16 rounded-2xl bg-gradient-to-tr from-indigo-500 via-purple-500 to-pink-500 flex items-center justify-center font-bold text-white text-xl shadow-lg flex-shrink-0">
+                  BP
+                </div>
+                <div>
+                  <h3 className="text-2xl font-bold text-white">Bhaskar Patel</h3>
+                  <p className="text-xs font-mono text-indigo-400">Creator & Lead Frontend Developer</p>
+                </div>
+              </div>
+              <span className="text-xs font-mono text-slate-400 bg-slate-950 px-3.5 py-1.5 rounded-full border border-slate-800">
+                FOUNDER
+              </span>
+            </div>
+
+            <div className="space-y-4 text-slate-300 text-base sm:text-lg leading-relaxed">
+              <p>
+                Hi, I’m Bhaskar Patel 👋. I'm a frontend developer passionate about building clean, high-performance web applications with React, Next.js, and TypeScript.
+              </p>
+              <p>
+                I created <strong className="text-white font-semibold">Think And Code</strong> because I experienced firsthand how overwhelming developer learning resources can be. Too many guides jump straight to complex abstractions without explaining <em className="text-indigo-300 not-italic font-medium">why</em> things work the way they do.
+              </p>
+              <p>
+                My goal with Think And Code is straightforward: help developers build genuine confidence through practical guides, real-world project ideas, and instant AI self-assessment tools.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        {/* WHAT YOU'LL FIND HERE */}
+        <section className="space-y-12">
+          <div className="text-center max-w-2xl mx-auto space-y-3">
+            <h2 className="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">
+              What You'll Find Here
+            </h2>
+            <p className="text-slate-400 text-base">
+              Curated resources engineered to accelerate your frontend development journey.
+            </p>
+          </div>
 
           <div className="grid md:grid-cols-2 gap-8">
-            <InfoCard
-              title="📚 Clear & Practical"
-              description="We break down complex programming concepts into simple, example-driven tutorials that you can apply immediately."
-            />
-            <InfoCard
-              title="🎯 Beginner-Friendly"
-              description="Whether you're starting your coding journey or leveling up, our content is designed to help you understand deeply."
-            />
-            <InfoCard
-              title="💼 Real-World Focus"
-              description="Learn from practical examples and real project experience, not just theory."
-            />
-            <InfoCard
-              title="🚀 Career Growth"
-              description="Get roadmaps, interview prep, and career advice to help you succeed as a developer."
-            />
+            {[
+              {
+                title: "JavaScript & React Tutorials",
+                description: "In-depth guides covering ES6+, closures, event loop, custom hooks, state management, and Next.js App Router.",
+                tag: "LEARNING"
+              },
+              {
+                title: "Interactive AI Quiz Engine",
+                description: "Custom practice quizzes auto-graded by Gemini AI with instant answer breakdowns for students & teachers.",
+                tag: "ASSESSMENT"
+              },
+              {
+                title: "Portfolio Project Ideas",
+                description: "Real-world project briefs complete with technical requirements, user stories, and suggested feature lists.",
+                tag: "PRACTICE"
+              },
+              {
+                title: "Career & Interview Roadmaps",
+                description: "Actionable guidance to help you navigate technical interviews, portfolio building, and developer career growth.",
+                tag: "CAREER"
+              }
+            ].map((item, idx) => (
+              <div
+                key={idx}
+                className="space-y-3 border-l-2 border-slate-800/90 hover:border-indigo-500 pl-6 py-2 transition-all duration-300 group"
+              >
+                <span className="text-[11px] font-mono font-bold text-indigo-400 uppercase tracking-widest">
+                  {item.tag}
+                </span>
+                <h3 className="text-xl font-bold text-white group-hover:text-indigo-300 transition-colors">
+                  {item.title}
+                </h3>
+                <p className="text-slate-400 text-sm leading-relaxed">
+                  {item.description}
+                </p>
+              </div>
+            ))}
           </div>
-        </div>
-      </section>
-
-      {/* ABOUT CREATOR */}
-      <section className="pt-20 bg-gray-50">
-        <div className="max-w-6xl mx-auto px-6">
-          <h2 className="text-3xl font-bold text-center mb-12">Meet the Creator</h2>
-
-          <div className="bg-white p-8 rounded-lg border">
-            <h3 className="text-2xl font-semibold mb-4">Hi, I'm Bhaskar Patel 👋</h3>
-
-            <p className="text-gray-700 mb-4">
-              I'm a frontend developer with hands-on experience building real-world web applications.
-              I created Think And Code to share the practical knowledge I've gained from working on real projects.
-            </p>
-
-            <p className="text-gray-700 mb-4">
-              I understand the challenges of learning to code because I've been there. That's why I focus on
-              creating content that's clear, actionable, and rooted in real-world experience.
-            </p>
-
-            <p className="text-gray-700">
-              My goal is simple: help you become a confident, capable developer who can build amazing things.
-            </p>
-          </div>
-        </div>
-      </section>
-
-      {/* WHAT YOU'LL FIND */}
-      <section className="py-20 bg-white">
-        <div className="max-w-6xl mx-auto px-6">
-          <h2 className="text-3xl font-bold text-center mb-12">What You'll Find Here</h2>
-
-          <div className="space-y-4">
-            <ContentCard
-              title="JavaScript & React Tutorials"
-              description="Step-by-step guides covering core JavaScript concepts, React hooks, state management, and modern frontend development."
-            />
-            <ContentCard
-              title="Frontend Development Guides"
-              description="Best practices, design patterns, and practical tips for building production-ready web applications."
-            />
-            <ContentCard
-              title="Career Roadmaps"
-              description="Clear paths and actionable advice to help you grow from beginner to senior developer."
-            />
-            <ContentCard
-              title="Interview Preparation"
-              description="Common interview questions, coding challenges, and tips to help you land your dream job."
-            />
-          </div>
-        </div>
-      </section>
+        </section>
+      </div>
 
       {/* CTA SECTION */}
       <CTA />
@@ -108,25 +159,26 @@ export default function AboutPage() {
   );
 }
 
-interface CardProps {
+/* ---------- Sub-components ---------- */
+
+interface MissionPillarProps {
+  step: string;
   title: string;
   description: string;
 }
 
-function InfoCard({ title, description }: CardProps) {
+function MissionPillar({ step, title, description }: MissionPillarProps) {
   return (
-    <div className="p-6 border rounded-lg bg-white">
-      <h3 className="text-xl font-semibold mb-3">{title}</h3>
-      <p className="text-gray-600">{description}</p>
-    </div>
-  );
-}
-
-function ContentCard({ title, description }: CardProps) {
-  return (
-    <div className="p-6 border rounded-lg bg-gray-50">
-      <h3 className="text-xl font-semibold mb-2">{title}</h3>
-      <p className="text-gray-600">{description}</p>
+    <div className="space-y-4 border-l-2 border-slate-800/90 hover:border-indigo-500 pl-6 py-2 transition-all duration-300 group">
+      <div className="text-2xl font-mono font-extrabold text-slate-600 group-hover:text-indigo-400 transition-colors">
+        {step}
+      </div>
+      <h3 className="text-xl font-bold text-white group-hover:text-indigo-300 transition-colors">
+        {title}
+      </h3>
+      <p className="text-slate-400 text-sm leading-relaxed">
+        {description}
+      </p>
     </div>
   );
 }

@@ -2,7 +2,13 @@ import "./globals.css";
 import Script from "next/script";
 import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
-import { Analytics } from "@vercel/analytics/next"
+import { Analytics } from "@vercel/analytics/next";
+import { Inter } from "next/font/google";
+
+const inter = Inter({
+  subsets: ["latin"],
+  display: "swap",
+});
 
 export const metadata = {
   title: "Think And Code",
@@ -10,7 +16,9 @@ export const metadata = {
     "Think And Code: A comprehensive coding learning platform for developers featuring in-depth tutorials, expert-written blogs, and resources to help you master programming skills and advance your career.",
   metadataBase: new URL("https://thinkandcode.in"),
   icons: {
-    icon: "../public/logo_white.png",
+    icon: "/favicon.ico",
+    shortcut: "/icon.png",
+    apple: "/logo_white.png",
   },
   keywords: ["thinkandcode", "thinkandcode.in", "ThinkAndCode", "ThinkAndCode.in", "Think And Code", "think and code", "Think N Code", "think n code", "Full Stack", "MERN", "ReactJs", "NextJS", "Coding", "Learning", "Programming", "Tutorials", "Blogs", "Resources"],
   authors: [
@@ -30,7 +38,7 @@ export const metadata = {
     type: "website",
     images: [
       {
-        url: "../public/logo_white.png",
+        url: "/logo_white.png",
         width: 1200,
         height: 630,
         alt: "Think And Code",
@@ -81,7 +89,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           }}
         />
       </head>
-      <body className="bg-slate-950 flex flex-col min-h-screen">
+      <body className={`${inter.className} bg-slate-950 flex flex-col min-h-screen antialiased`}>
         <Navbar />
         <main className="flex-grow">
           {children}

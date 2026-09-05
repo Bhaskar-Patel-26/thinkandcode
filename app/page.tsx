@@ -2,127 +2,275 @@ import BlogCard from "./components/BlogCard";
 import CTA from "./components/CTA";
 import Hero from "./components/Hero";
 import Link from "next/link";
+import React from "react";
 
 export default function Home() {
   return (
-    <main className="w-full">
+    <main className="w-full font-sans bg-slate-950 text-white">
       {/* HERO SECTION */}
       <Hero />
 
-      {/* WHAT YOU WILL LEARN */}
-      <section className="py-24 bg-slate-50 relative overflow-hidden">
-        {/* Decorative elements */}
-        <div className="absolute top-0 left-0 w-full h-px bg-linear-to-r from-transparent via-slate-200 to-transparent"></div>
-        <div className="absolute -top-24 -right-24 h-64 w-64 rounded-full bg-indigo-500/5 blur-3xl"></div>
+      {/* WHAT YOU WILL LEARN - OPEN FEATURE GRID */}
+      <section className="py-24 bg-slate-950 relative overflow-hidden border-t border-slate-900">
+        {/* Subtle ambient glows */}
+        <div className="absolute top-0 left-1/4 w-[500px] h-[500px] bg-indigo-600/10 rounded-full blur-3xl pointer-events-none"></div>
+        <div className="absolute bottom-0 right-1/4 w-[500px] h-[500px] bg-purple-600/10 rounded-full blur-3xl pointer-events-none"></div>
 
         <div className="max-w-7xl mx-auto px-6 relative z-10">
-          <div className="text-center mb-16">
-            <h2 className="text-4xl font-extrabold text-slate-900 mb-4">
-              What You’ll Learn Here
+          <div className="text-center mb-16 space-y-4">
+            <h2 className="text-3xl sm:text-5xl font-extrabold tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-white via-slate-100 to-indigo-300">
+              What You’ll Master Here
             </h2>
-            <div className="h-1.5 w-20 bg-indigo-500 mx-auto rounded-full"></div>
-            <p className="text-slate-600 mt-6 max-w-2xl mx-auto text-lg">
-              Master the art of modern web development through our curated learning paths and deep-dive tutorials.
+            <p className="text-slate-400 max-w-2xl mx-auto text-base sm:text-lg leading-relaxed">
+              Engineering expertise built through structured fundamentals, practical modern frameworks, and interactive AI evaluation.
             </p>
           </div>
 
-          <div className="grid md:grid-cols-3 gap-8">
-            <Feature
+          {/* Open 3-Column Feature Grid (De-boxed layout) */}
+          <div className="grid md:grid-cols-3 gap-10">
+            <OpenFeature
+              step="01"
               title="JavaScript Fundamentals"
-              description="Core JavaScript concepts explained with simple examples and real-world use cases."
-              icon={<path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" />}
+              description="Master core JavaScript logic — execution context, closures, async/await, event loop, and DOM manipulation without framework abstraction."
+              tags={["ES6+", "Async/Await", "Closures"]}
             />
-            <Feature
-              title="React & Frontend"
-              description="Learn React step by step — hooks, components, state management, and best practices."
-              icon={<path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 7v10c0 2.21 3.58 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.58 4 8 4s8-1.79 8-4M4 7c0-2.21 3.58-4 8-4s8 1.79 8 4m0 5c0 2.21-3.58 4-8 4s-8-1.79-8-4" />}
+            <OpenFeature
+              step="02"
+              title="React & Next.js Architecture"
+              description="Learn modern frontend development step-by-step — component composition, custom hooks, App Router, SSR, and production state management."
+              tags={["React 19", "Next.js 15", "TypeScript"]}
             />
-            <Feature
-              title="Career Growth"
-              description="Roadmaps, interview preparation, and practical advice for frontend developers."
-              icon={<path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />}
-            />
-          </div>
-        </div>
-      </section>
-
-      {/* LEARNING PATHS */}
-      <section className="py-24 bg-slate-900 text-white relative overflow-hidden">
-        <div className="absolute top-0 left-1/4 w-96 h-96 bg-indigo-500/10 blur-3xl rounded-full"></div>
-        <div className="absolute bottom-0 right-1/4 w-96 h-96 bg-cyan-500/10 blur-3xl rounded-full"></div>
-
-        <div className="max-w-7xl mx-auto px-6 relative z-10">
-          <div className="text-center mb-16">
-            <h2 className="text-4xl font-extrabold mb-4">Learning Paths</h2>
-            <div className="h-1.5 w-20 bg-indigo-500 mx-auto rounded-full"></div>
-            <p className="text-slate-400 mt-6 max-w-2xl mx-auto text-lg">
-              Structured paths to help you move from zero to job-ready frontend developer.
-            </p>
-          </div>
-
-          <div className="grid md:grid-cols-2 gap-10">
-            <Card
-              title="Beginner to Frontend Developer"
-              description="Start from basics and move toward building real frontend applications. Master HTML, CSS, and JS fundamentals."
-              badge="Phase 1"
-            />
-            <Card
-              title="React Mastery Path"
-              description="Deep dive into React concepts with hands-on tutorials and projects. From Hooks to State Management."
-              badge="Phase 2"
+            <OpenFeature
+              step="03"
+              title="AI Assessment & Career Growth"
+              description="Evaluate your knowledge with Gemini AI generated quizzes, instant score reports, real-world project guides, and portfolio strategies."
+              tags={["Gemini AI", "Quizzes", "Projects"]}
             />
           </div>
         </div>
       </section>
 
-      {/* PROJECT IDEAS */}
-      <section className="py-24 bg-white">
-        <div className="max-w-7xl mx-auto px-6">
-          <div className="bg-linear-to-br from-indigo-50 to-slate-50 rounded-3xl p-12 text-center border border-indigo-100 shadow-sm relative overflow-hidden group">
-            <div className="absolute top-0 right-0 -mt-10 -mr-10 h-40 w-40 bg-indigo-500/5 rounded-full blur-2xl group-hover:bg-indigo-500/10 transition-colors"></div>
+      {/* AI QUIZ HUB SHOWCASE - OPEN SPLIT LAYOUT */}
+      <section className="py-28 bg-gradient-to-b from-slate-950 via-slate-900/60 to-slate-950 relative overflow-hidden border-t border-b border-slate-900">
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[500px] bg-indigo-600/10 rounded-full blur-3xl pointer-events-none"></div>
 
-            <h2 className="text-4xl font-extrabold text-slate-900 mb-6">
-              Project Ideas for Practice
+        <div className="max-w-7xl mx-auto px-6 relative z-10 space-y-16">
+          <div className="text-center max-w-3xl mx-auto space-y-4">
+
+            <h2 className="text-3xl sm:text-5xl font-extrabold tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-white via-slate-100 to-purple-300">
+              AI-Powered Quiz Platform
             </h2>
-            <p className="text-slate-600 max-w-3xl mx-auto mb-10 text-lg leading-relaxed">
-              The best way to learn is by doing. Build real-world projects to strengthen your skills and portfolio.
-              Each project idea includes learning goals, technical requirements, and suggested features.
+            <p className="text-slate-400 text-base sm:text-lg leading-relaxed">
+              Designed for both learners testing their knowledge and educators generating instant custom assessments.
             </p>
+          </div>
 
-            <Link
-              href="/blog"
-              className="inline-flex items-center gap-2 px-8 py-4 bg-indigo-600 text-white rounded-xl font-bold hover:bg-indigo-700 transition-all shadow-lg shadow-indigo-200 hover:shadow-indigo-300 active:scale-95"
-            >
-              Explore Project Ideas
-              <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
-                <path fillRule="evenodd" d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z" clipRule="evenodd" />
-              </svg>
-            </Link>
+          {/* De-boxed Split Showcase with central vertical divider */}
+          <div className="grid lg:grid-cols-2 gap-12 lg:gap-16 items-center relative">
+            {/* Divider line for desktop */}
+            <div className="hidden lg:block absolute left-1/2 top-0 bottom-0 w-px bg-gradient-to-b from-transparent via-slate-800 to-transparent -translate-x-1/2"></div>
+
+            {/* Left: For Students */}
+            <div className="space-y-6 lg:pr-8">
+              <div className="flex items-center gap-3">
+                <span className="w-10 h-10 rounded-xl bg-indigo-500/10 border border-indigo-500/20 flex items-center justify-center text-indigo-400 text-xl font-bold">
+                  🎓
+                </span>
+                <div>
+                  <span className="text-xs font-mono text-indigo-400 uppercase tracking-widest font-semibold">For Students & Learners</span>
+                  <h3 className="text-2xl sm:text-3xl font-extrabold text-white">Join Quizzes via Access Code</h3>
+                </div>
+              </div>
+
+              <p className="text-slate-300 leading-relaxed text-base">
+                No passwords or complex registration required. Simply enter a 6-character code provided by your instructor or explore public practice tests.
+              </p>
+
+              <ul className="space-y-3 text-sm text-slate-400">
+                <li className="flex items-center gap-2.5">
+                  <span className="text-indigo-400 font-bold">✓</span>
+                  <span>Instant auto-graded scorecards with detail breakdown</span>
+                </li>
+                <li className="flex items-center gap-2.5">
+                  <span className="text-indigo-400 font-bold">✓</span>
+                  <span>Clear explanations for right & wrong choices</span>
+                </li>
+                <li className="flex items-center gap-2.5">
+                  <span className="text-indigo-400 font-bold">✓</span>
+                  <span>Distraction-free focus timer & simple interface</span>
+                </li>
+              </ul>
+
+              <div className="pt-4">
+                <Link
+                  href="/quiz"
+                  className="inline-flex items-center gap-2 px-7 py-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold transition-all shadow-lg shadow-indigo-600/25 text-sm group cursor-pointer"
+                >
+                  <span>Enter Student Portal</span>
+                  <span className="group-hover:translate-x-1 transition-transform">→</span>
+                </Link>
+              </div>
+            </div>
+
+            {/* Right: For Teachers */}
+            <div className="space-y-6 lg:pl-8">
+              <div className="flex items-center gap-3">
+                <span className="w-10 h-10 rounded-xl bg-purple-500/10 border border-purple-500/20 flex items-center justify-center text-purple-400 text-xl font-bold">
+                  ⚡
+                </span>
+                <div>
+                  <span className="text-xs font-mono text-purple-400 uppercase tracking-widest font-semibold">For Educators & Creators</span>
+                  <h3 className="text-2xl sm:text-3xl font-extrabold text-white">Generate Quizzes with Gemini AI</h3>
+                </div>
+              </div>
+
+              <p className="text-slate-300 leading-relaxed text-base">
+                Prompt Gemini AI with any technical topic or paste lecture notes. Create balanced MCQ assessments with complete answer keys in 10 seconds.
+              </p>
+
+              <ul className="space-y-3 text-sm text-slate-400">
+                <li className="flex items-center gap-2.5">
+                  <span className="text-purple-400 font-bold">✓</span>
+                  <span>AI generates questions, options & explanations automatically</span>
+                </li>
+                <li className="flex items-center gap-2.5">
+                  <span className="text-purple-400 font-bold">✓</span>
+                  <span>Unique shareable 6-character access codes for students</span>
+                </li>
+                <li className="flex items-center gap-2.5">
+                  <span className="text-purple-400 font-bold">✓</span>
+                  <span>Full control to edit questions before publishing</span>
+                </li>
+              </ul>
+
+              <div className="pt-4">
+                <Link
+                  href="/quiz/teacher/create"
+                  className="inline-flex items-center gap-2 px-7 py-3.5 rounded-xl bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-500 hover:to-pink-500 text-white font-bold transition-all shadow-lg shadow-purple-600/25 text-sm group cursor-pointer"
+                >
+                  <span>Create AI Quiz</span>
+                  <span className="group-hover:translate-x-1 transition-transform">→</span>
+                </Link>
+              </div>
+            </div>
           </div>
         </div>
       </section>
 
-      {/* BLOG PREVIEW */}
-      <section className="py-24 bg-slate-50 relative overflow-hidden">
-        <div className="absolute top-0 right-0 w-full h-px bg-linear-to-r from-transparent via-slate-200 to-transparent"></div>
+      {/* LEARNING PATHS - SEQUENTIAL ROADMAP LAYOUT */}
+      <section className="py-28 bg-slate-950 relative overflow-hidden">
+        <div className="max-w-7xl mx-auto px-6 relative z-10">
+          <div className="flex flex-col md:flex-row md:items-end justify-between mb-16 gap-6">
+            <div className="max-w-2xl space-y-3">
 
+              <h2 className="text-3xl sm:text-5xl font-extrabold tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-white via-slate-100 to-indigo-300">
+                Structured Learning Paths
+              </h2>
+              <p className="text-slate-400 text-base sm:text-lg">
+                Step-by-step guidance designed to take you from foundational basics to job-ready frontend mastery.
+              </p>
+            </div>
+          </div>
+
+          {/* De-boxed Progression Roadmap */}
+          <div className="grid md:grid-cols-3 gap-8 relative">
+            <RoadmapStep
+              phase="01"
+              badge="FOUNDATION"
+              title="Web Fundamentals"
+              description="Master HTML5 semantic layout, CSS3 responsive grid & flexbox systems, modern JavaScript ES6+, DOM manipulation, and asynchronous programming."
+              skills={["HTML5", "CSS Grid/Flex", "JS ES6+", "DOM API"]}
+            />
+            <RoadmapStep
+              phase="02"
+              badge="FRAMEWORKS"
+              title="React & Next.js Ecosystem"
+              description="Build production-grade applications using React 19 hooks, state management, Next.js App Router, SSR, TypeScript typing, and Tailwind styling."
+              skills={["React 19", "Next.js 15", "TypeScript", "Tailwind"]}
+            />
+            <RoadmapStep
+              phase="03"
+              badge="PRODUCTION"
+              title="AI Tools & Project Deployment"
+              description="Integrate Gemini AI capabilities, engineer interactive fullstack features, optimize performance metrics, and deploy to Vercel with automated CI/CD."
+              skills={["Gemini AI", "Fullstack", "Vercel", "Performance"]}
+            />
+          </div>
+        </div>
+      </section>
+
+      {/* PROJECT IDEAS - FULL-BLEED OPEN SECTION */}
+      <section className="py-24 bg-gradient-to-r from-slate-950 via-indigo-950/20 to-slate-950 border-t border-b border-slate-900 relative overflow-hidden">
+        <div className="max-w-7xl mx-auto px-6 relative z-10">
+          <div className="grid lg:grid-cols-12 gap-12 items-center">
+            {/* Left Info */}
+            <div className="lg:col-span-7 space-y-6">
+              <h2 className="text-3xl sm:text-5xl font-extrabold text-white tracking-tight leading-tight">
+                Build Real Projects, <br />
+                <span className="bg-clip-text text-transparent bg-gradient-to-r from-indigo-400 via-purple-400 to-pink-400">
+                  Not Tutorial Clones.
+                </span>
+              </h2>
+              <p className="text-slate-300 text-base sm:text-lg leading-relaxed max-w-2xl">
+                The fastest way to learn coding is by solving real problems. Access project briefs complete with user stories, UI guidelines, and API recommendations.
+              </p>
+              <div className="pt-2">
+                <Link
+                  href="/blog"
+                  className="inline-flex items-center gap-2.5 px-8 py-4 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white rounded-xl font-bold transition-all shadow-lg shadow-indigo-600/25 active:scale-95 text-sm cursor-pointer"
+                >
+                  <span>Explore Project Guides</span>
+                  <span>→</span>
+                </Link>
+              </div>
+            </div>
+
+            {/* Right Interactive Project Tags */}
+            <div className="lg:col-span-5 space-y-4">
+              {[
+                { title: "AI Quiz Generator", tech: "Next.js • Gemini API • TypeScript", level: "Intermediate" },
+                { title: "Real-time Developer Dashboard", tech: "React • Recharts • WebSockets", level: "Advanced" },
+                { title: "Markdown Documentation Engine", tech: "MDX • Tailwind CSS • Fuse.js", level: "Beginner" },
+                { title: "Interactive Code Playground", tech: "Monaco Editor • Web Workers", level: "Advanced" }
+              ].map((proj, idx) => (
+                <div
+                  key={idx}
+                  className="p-5 border-l-2 border-slate-800 hover:border-indigo-500 bg-slate-900/40 hover:bg-slate-900/80 transition-all duration-300 group rounded-r-xl"
+                >
+                  <div className="flex justify-between items-center mb-1">
+                    <h4 className="font-bold text-white group-hover:text-indigo-300 transition-colors text-base">
+                      {proj.title}
+                    </h4>
+                    <span className="text-[11px] font-mono text-slate-400 bg-slate-900 px-2 py-0.5 rounded border border-slate-800">
+                      {proj.level}
+                    </span>
+                  </div>
+                  <p className="text-xs font-mono text-indigo-400">{proj.tech}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* BLOG PREVIEW - OPEN EDITORIAL GRID */}
+      <section className="py-28 bg-slate-950 relative overflow-hidden">
         <div className="max-w-7xl mx-auto px-6 relative z-10">
           <div className="flex flex-col md:flex-row justify-between items-end mb-16 gap-6">
-            <div className="max-w-2xl">
-              <h2 className="text-4xl font-extrabold text-slate-900 mb-4 text-left">
-                Latest Articles
+            <div className="max-w-2xl space-y-3">
+              <h2 className="text-3xl sm:text-5xl font-extrabold text-white text-left tracking-tight">
+                Latest Articles & Guides
               </h2>
-              <div className="h-1.5 w-20 bg-indigo-500 rounded-full mb-6"></div>
-              <p className="text-slate-600 text-lg">
-                Fresh insights, tutorials, and deep dives into the world of frontend development.
+              <p className="text-slate-400 text-base sm:text-lg">
+                Fresh insights, architectural breakdowns, and practical frontend guides.
               </p>
             </div>
 
             <Link
               href="/blog"
-              className="text-indigo-600 font-bold hover:text-indigo-700 transition-colors flex items-center gap-2 group"
+              className="text-indigo-400 font-bold hover:text-indigo-300 transition-colors flex items-center gap-2 text-sm bg-indigo-500/10 px-4 py-2.5 rounded-xl border border-indigo-500/20 group"
             >
-              Read All Articles
+              <span>View All Articles</span>
               <span className="group-hover:translate-x-1 transition-transform">→</span>
             </Link>
           </div>
@@ -130,19 +278,19 @@ export default function Home() {
           <div className="grid md:grid-cols-3 gap-8">
             <BlogCard
               title="Building Scalable React Apps"
-              excerpt="Learn the patterns and practices that help you maintain large-scale React projects."
+              excerpt="Learn architectural patterns, custom hook abstractions, and state strategies for maintainable React applications."
               date="Oct 24, 2023"
               to="/blog"
             />
             <BlogCard
               title="Mastering Modern CSS Layouts"
-              excerpt="Grid, Flexbox, and Container Queries explained with practical examples."
+              excerpt="Grid, Flexbox, Container Queries, and CSS Subgrid explained with practical responsive layout examples."
               date="Oct 20, 2023"
               to="/blog"
             />
             <BlogCard
-              title="Next.js Performance Tips"
-              excerpt="Optimize your Next.js application for lightning fast load times and better UX."
+              title="Next.js 15 Performance Optimization"
+              excerpt="Optimize Server Components, image loading, static generation, and bundle sizes for lightning fast web performance."
               date="Oct 15, 2023"
               to="/blog"
             />
@@ -150,62 +298,65 @@ export default function Home() {
         </div>
       </section>
 
-      {/* WHY THINK AND CODE */}
-      <section className="py-24 bg-white overflow-hidden">
+      {/* WHY THINK AND CODE - OPEN TYPOGRAPHY & FLOATING CODE */}
+      <section className="py-28 bg-gradient-to-b from-slate-950 via-slate-900/40 to-slate-950 overflow-hidden border-t border-slate-900">
         <div className="max-w-7xl mx-auto px-6">
           <div className="flex flex-col lg:flex-row items-center gap-16">
-            <div className="lg:w-1/2">
-              <h2 className="text-4xl md:text-5xl font-extrabold text-slate-900 mb-8 leading-tight">
-                Why <span className="text-indigo-600">Think And Code</span>?
+            <div className="lg:w-1/2 space-y-6">
+              <h2 className="text-3xl sm:text-5xl font-extrabold text-white leading-tight tracking-tight">
+                Why <span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 to-purple-400">Think And Code</span>?
               </h2>
-              <p className="text-slate-600 text-xl leading-relaxed mb-8">
-                We believe that learning to code shouldn't be overwhelming. Think And Code focuses on clarity, practical learning, and real-world examples — not fluff.
+              <p className="text-slate-300 text-lg leading-relaxed">
+                Learning to code shouldn't mean memorizing syntax without context. Think And Code emphasizes mental models, practical implementation, and immediate evaluation.
               </p>
 
-              <ul className="space-y-4 mb-10">
+              <ul className="space-y-4 pt-2">
                 {[
-                  "Clear, jargon-free explanations",
-                  "Real-world project inspiration",
-                  "Modern tech stack focus",
-                  "Career-building resources"
+                  "Clear, jargon-free explanations with visual breakdowns",
+                  "Real-world project inspiration and portfolio guidance",
+                  "Modern tech stack focus (React 19, Next.js 15, TypeScript)",
+                  "AI-driven self-assessment & interactive quizzes"
                 ].map((item, i) => (
-                  <li key={i} className="flex items-center gap-3 text-slate-700 font-medium text-lg">
-                    <div className="flex-shrink-0 w-6 h-6 rounded-full bg-indigo-100 flex items-center justify-center text-indigo-600">
-                      <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
-                        <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
-                      </svg>
+                  <li key={i} className="flex items-center gap-3 text-slate-300 font-medium text-base">
+                    <div className="flex-shrink-0 w-6 h-6 rounded-full bg-indigo-500/10 border border-indigo-500/20 flex items-center justify-center text-indigo-400 text-xs font-bold">
+                      ✓
                     </div>
-                    {item}
+                    <span>{item}</span>
                   </li>
                 ))}
               </ul>
 
-              <Link
-                href="/about"
-                className="inline-block text-indigo-600 font-bold border-b-2 border-indigo-600 pb-1 hover:text-indigo-700 hover:border-indigo-700 transition-all"
-              >
-                Learn more about our philosophy
-              </Link>
+              <div className="pt-4">
+                <Link
+                  href="/about"
+                  className="inline-flex items-center gap-2 text-indigo-400 font-bold border-b border-indigo-500/40 pb-1 hover:text-indigo-300 hover:border-indigo-400 transition-all text-sm"
+                >
+                  <span>Learn more about our philosophy</span>
+                  <span>→</span>
+                </Link>
+              </div>
             </div>
 
-            <div className="lg:w-1/2 relative">
-              <div className="absolute -inset-4 bg-indigo-500/10 rounded-3xl blur-2xl transform -rotate-2"></div>
-              <div className="relative bg-slate-900 rounded-3xl p-8 shadow-2xl border border-slate-800 transform rotate-1">
-                <div className="flex gap-2 mb-6">
-                  <div className="w-3 h-3 rounded-full bg-red-500"></div>
-                  <div className="w-3 h-3 rounded-full bg-yellow-500"></div>
-                  <div className="w-3 h-3 rounded-full bg-green-500"></div>
+            {/* Seamless Code Widget */}
+            <div className="lg:w-1/2 relative w-full">
+              <div className="absolute -inset-4 bg-indigo-500/10 rounded-3xl blur-2xl pointer-events-none"></div>
+              <div className="relative bg-slate-900/95 rounded-2xl p-7 shadow-2xl border border-slate-800 backdrop-blur-xl font-mono text-xs">
+                <div className="flex gap-2 mb-6 border-b border-slate-800/80 pb-4">
+                  <div className="w-3 h-3 rounded-full bg-red-500/80"></div>
+                  <div className="w-3 h-3 rounded-full bg-yellow-500/80"></div>
+                  <div className="w-3 h-3 rounded-full bg-green-500/80"></div>
+                  <span className="ml-auto text-[11px] text-slate-500">philosophy.ts</span>
                 </div>
-                <div className="space-y-4 font-mono text-sm">
+                <div className="space-y-3 leading-relaxed">
                   <p className="text-indigo-400">const thinkAndCode = {"{"}</p>
-                  <p className="text-slate-300 ml-4">philosophy: "Clear over clever",</p>
-                  <p className="text-slate-300 ml-4">approach: "Practical & applied",</p>
-                  <p className="text-slate-300 ml-4">goal: "Master modern web development"</p>
+                  <p className="text-slate-300 ml-4">philosophy: <span className="text-amber-300">"Clear over clever"</span>,</p>
+                  <p className="text-slate-300 ml-4">approach: <span className="text-amber-300">"Practical & applied"</span>,</p>
+                  <p className="text-slate-300 ml-4">goal: <span className="text-amber-300">"Master modern web development"</span></p>
                   <p className="text-indigo-400">{"};"}</p>
 
-                  <div className="pt-4 border-t border-slate-800 mt-6">
-                    <p className="text-emerald-400">// Ready to start?</p>
-                    <p className="text-slate-300">npm <span className="text-indigo-400">install</span> knowledge</p>
+                  <div className="pt-4 border-t border-slate-800/80 mt-6">
+                    <p className="text-emerald-400">// Ready to elevate your skills?</p>
+                    <p className="text-slate-300">npm <span className="text-indigo-400">run</span> dev-career</p>
                   </div>
                 </div>
               </div>
@@ -220,50 +371,72 @@ export default function Home() {
   );
 }
 
-import React from 'react';
-/* ---------- Components ---------- */
+/* ---------- Open De-boxed Components ---------- */
 
-interface FeatureProps {
+interface OpenFeatureProps {
+  step: string;
   title: string;
   description: string;
-  icon: React.ReactNode;
+  tags: string[];
 }
 
-function Feature({ title, description, icon }: FeatureProps) {
+function OpenFeature({ step, title, description, tags }: OpenFeatureProps) {
   return (
-    <div className="group p-8 bg-white border border-slate-200 rounded-2xl hover:shadow-xl hover:-translate-y-2 transition-all duration-300">
-      <div className="w-14 h-14 bg-indigo-50 rounded-xl flex items-center justify-center text-indigo-600 mb-6 group-hover:bg-indigo-500 group-hover:text-white transition-colors duration-300">
-        <svg xmlns="http://www.w3.org/2000/svg" className="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          {icon}
-        </svg>
+    <div className="space-y-4 border-l-2 border-slate-800/90 hover:border-indigo-500 pl-6 py-2 transition-all duration-300 group">
+      <div className="text-3xl font-mono font-extrabold text-slate-600 group-hover:text-indigo-400 transition-colors">
+        {step}
       </div>
-      <h3 className="text-2xl font-bold text-slate-900 mb-4">{title}</h3>
-      <p className="text-slate-600 leading-relaxed">{description}</p>
+      <h3 className="text-xl font-bold text-white group-hover:text-indigo-300 transition-colors">
+        {title}
+      </h3>
+      <p className="text-slate-400 text-sm leading-relaxed">
+        {description}
+      </p>
+      <div className="flex flex-wrap gap-2 pt-2">
+        {tags.map((t) => (
+          <span key={t} className="text-[11px] font-mono text-slate-400 bg-slate-900 px-2.5 py-1 rounded border border-slate-800">
+            {t}
+          </span>
+        ))}
+      </div>
     </div>
   );
 }
 
-interface CardProps {
+interface RoadmapStepProps {
+  phase: string;
+  badge: string;
   title: string;
   description: string;
-  badge?: string;
+  skills: string[];
 }
 
-function Card({ title, description, badge }: CardProps) {
+function RoadmapStep({ phase, badge, title, description, skills }: RoadmapStepProps) {
   return (
-    <div className="group p-10 bg-white/5 border border-white/10 rounded-3xl hover:bg-white/10 transition-all duration-300 backdrop-blur-sm">
-      {badge && (
-        <span className="inline-block px-4 py-1.5 bg-indigo-500/20 text-indigo-400 text-xs font-bold rounded-full mb-6 uppercase tracking-wider">
+    <div className="space-y-5 border-t-2 border-slate-800/80 hover:border-indigo-500 pt-6 transition-all duration-300 group">
+      <div className="flex justify-between items-center">
+        <span className="text-xs font-mono font-bold text-indigo-400 tracking-widest bg-indigo-500/10 px-3 py-1 rounded-full border border-indigo-500/20">
+          PHASE {phase}
+        </span>
+        <span className="text-[11px] font-mono font-semibold text-slate-500 uppercase">
           {badge}
         </span>
-      )}
-      <h3 className="text-3xl font-bold mb-4 group-hover:text-indigo-400 transition-colors">{title}</h3>
-      <p className="text-slate-400 text-lg leading-relaxed">{description}</p>
-      <div className="mt-8">
-        <button className="flex items-center gap-2 text-indigo-400 font-semibold group/btn">
-          View Path
-          <span className="group-hover/btn:translate-x-1 transition-transform">→</span>
-        </button>
+      </div>
+
+      <h3 className="text-2xl font-extrabold text-white group-hover:text-indigo-300 transition-colors">
+        {title}
+      </h3>
+
+      <p className="text-slate-400 text-sm leading-relaxed">
+        {description}
+      </p>
+
+      <div className="flex flex-wrap gap-2 pt-2">
+        {skills.map((s) => (
+          <span key={s} className="text-[11px] font-mono text-slate-400 bg-slate-900/80 px-2.5 py-1 rounded border border-slate-800">
+            {s}
+          </span>
+        ))}
       </div>
     </div>
   );

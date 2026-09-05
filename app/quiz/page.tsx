@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import CTA from '../components/CTA';
 
 export default function QuizLandingPage() {
   const [code, setCode] = useState('');
@@ -78,20 +79,16 @@ export default function QuizLandingPage() {
   ];
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 pt-28 pb-20 px-4 sm:px-6 lg:px-8 font-sans relative overflow-hidden">
+    <div className="min-h-screen bg-slate-950 text-slate-100 pt-28 font-sans relative overflow-hidden">
       {/* Dynamic Ambient Background Lights */}
       <div className="absolute top-10 left-1/4 w-[500px] h-[500px] bg-indigo-600/15 rounded-full blur-3xl pointer-events-none animate-pulse"></div>
       <div className="absolute top-1/3 right-1/4 w-[450px] h-[450px] bg-purple-600/15 rounded-full blur-3xl pointer-events-none"></div>
       <div className="absolute bottom-10 left-1/3 w-[600px] h-[600px] bg-cyan-600/10 rounded-full blur-3xl pointer-events-none"></div>
 
-      <div className="max-w-6xl mx-auto relative z-10 space-y-20">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 space-y-20 pb-16">
 
         {/* HERO SECTION */}
         <div className="text-center max-w-4xl mx-auto space-y-6">
-          <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-semibold bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 backdrop-blur-md shadow-inner">
-            <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
-            AI-Powered Assessment Platform
-          </span>
 
           <h1 className="text-4xl sm:text-6xl font-extrabold tracking-tight leading-tight bg-clip-text text-transparent bg-gradient-to-r from-white via-slate-100 to-indigo-300">
             Smart AI Quizzes for Modern Learners & Teachers
@@ -250,7 +247,6 @@ export default function QuizLandingPage() {
               <span>✓ Powered by Gemini 2.5 AI</span>
             </div>
           </div>
-
         </div>
 
         {/* HOW IT WORKS SECTION */}
@@ -372,34 +368,10 @@ export default function QuizLandingPage() {
             })}
           </div>
         </div>
-
-        {/* BOTTOM CALL TO ACTION */}
-        <div className="bg-gradient-to-r from-indigo-900/40 via-purple-900/40 to-slate-900/90 border border-indigo-500/30 rounded-3xl p-8 sm:p-12 text-center space-y-6 relative overflow-hidden backdrop-blur-xl">
-          <div className="absolute top-0 right-0 w-64 h-64 bg-indigo-500/10 rounded-full blur-3xl"></div>
-          <h2 className="text-3xl sm:text-4xl font-extrabold text-white relative z-10">
-            Ready to Generate Your First AI Quiz?
-          </h2>
-          <p className="text-slate-300 text-sm sm:text-base max-w-xl mx-auto relative z-10 leading-relaxed">
-            Join teachers and students using Think & Code for fast, engaging, and automated technical assessments.
-          </p>
-          <div className="flex flex-col sm:flex-row justify-center gap-4 pt-2 relative z-10">
-            <Link
-              href="/quiz/teacher/create"
-              className="bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white font-bold py-3.5 px-8 rounded-xl shadow-lg shadow-indigo-600/30 transition-all text-sm"
-            >
-              ✨ Create Quiz Now
-            </Link>
-            <Link
-              href="/quiz/teacher"
-              className="bg-slate-900 hover:bg-slate-800 text-slate-200 font-semibold py-3.5 px-8 rounded-xl border border-slate-700 transition-all text-sm"
-            >
-              Teacher Dashboard
-            </Link>
-          </div>
-        </div>
-
       </div>
+
+      {/* CTA SECTION */}
+      <CTA />
     </div>
   );
 }
-
