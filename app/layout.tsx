@@ -96,14 +96,37 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           crossOrigin="anonymous"
           strategy="afterInteractive"
         />
+
+        {/* Popunder Script */}
+        <script src="https://pl31569643.profitableratecpmnetwork.com/74/30/18/74301889a4b525b57988b885a718c435.js"></script>
       </head>
       <body className={`${inter.className} bg-slate-950 flex flex-col min-h-screen antialiased`}>
         <Navbar />
         <main className="flex-grow">
           {children}
+          
+          {/* 160x300 Banner Ad */}
+          <div className="flex justify-center my-8">
+            <script dangerouslySetInnerHTML={{
+              __html: `
+                atOptions = {
+                  'key' : '6a76b41d97933fd7906636e6b7bcba64',
+                  'format' : 'iframe',
+                  'height' : 300,
+                  'width' : 160,
+                  'params' : {}
+                };
+              `
+            }}></script>
+            <script src="https://www.highrevenueformat.com/6a76b41d97933fd7906636e6b7bcba64/invoke.js"></script>
+          </div>
+
           <Analytics />
         </main>
         <Footer />
+        
+        {/* Social Bar Script */}
+        <script src="https://pl31569644.profitableratecpmnetwork.com/7e/22/5f/7e225f3074832071833e86751a6dab1c.js"></script>
       </body>
     </html>
   );
