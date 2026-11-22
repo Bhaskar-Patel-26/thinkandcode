@@ -1,19 +1,29 @@
+import 'dotenv/config';
+import { Pool } from 'pg';
 import { PrismaClient } from '@prisma/client';
 import { PrismaPg } from '@prisma/adapter-pg';
 
 const globalForPrisma = global as unknown as {
   prisma: PrismaClient;
+  pool: Pool;
 };
 
 function createPrismaClient(): PrismaClient {
-  const adapter = new PrismaPg({
-    connectionString: process.env.DATABASE_URL,
-  });
+  if (!globalForPrisma.pool) {
+    globalForPrisma.pool = new Pool({
+      connectionString: process.env.DATABASE_URL,
+      ssl: { rejectUnauthorized: false },
+      connectionTimeoutMillis: 15000, // Give Neon serverless enough time to wake from compute sleep
+      idleTimeoutMillis: 30000,
+      max: 10,
+    });
+  }
+  const adapter = new PrismaPg(globalForPrisma.pool);
   return new PrismaClient({ adapter });
 }
 
 export function getPrisma(): PrismaClient {
-  if (!globalForPrisma.prisma || !(globalForPrisma.prisma as any).quiz) {
+  if (!globalForPrisma.prisma) {
     globalForPrisma.prisma = createPrismaClient();
   }
   return globalForPrisma.prisma;

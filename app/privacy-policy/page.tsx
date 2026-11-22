@@ -51,27 +51,8 @@ export default function PrivacyPolicyPage() {
 
             <PrivacySection
               title="🍪 Cookies and Tracking"
-              content="Think And Code uses cookies to enhance user experience and analyze site traffic. Cookies are small text files stored on your device. We use both first-party cookies (set by us) and third-party cookies (set by services like Google Analytics and advertising networks)."
+              content="Think And Code uses cookies to enhance user experience and analyze site traffic. Cookies are small text files stored on your device. We use first-party cookies and may use third-party cookies from analytics services."
             />
-
-            <div className="p-6 border-2 border-indigo-200 rounded-lg bg-indigo-50">
-              <h2 className="text-xl font-semibold mb-3">🎯 Advertising and Google AdSense</h2>
-              <p className="text-gray-700 leading-relaxed mb-4">
-                Think And Code uses Google AdSense to display advertisements. Google and its partners may use cookies
-                to serve ads based on your visits to this site and other websites across the internet.
-              </p>
-              <p className="text-gray-700 leading-relaxed mb-4">
-                <strong>You can opt out of personalized advertising by visiting:</strong>
-              </p>
-              <a
-                href="https://adssettings.google.com"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-block px-6 py-2 bg-white border-2 border-indigo-600 text-indigo-600 rounded-lg font-medium hover:bg-indigo-600 hover:text-white transition-colors"
-              >
-                Google Ad Settings →
-              </a>
-            </div>
 
             <PrivacySection
               title="🔒 Data Security"
@@ -80,7 +61,7 @@ export default function PrivacyPolicyPage() {
 
             <PrivacySection
               title="🌐 Third-Party Services"
-              content="We may use third-party services such as Google Analytics, Google AdSense, and email service providers. These services have their own privacy policies, and we encourage you to review them."
+              content="We may use third-party services such as analytics and email service providers. These services have their own privacy policies, and we encourage you to review them."
             />
 
             <PrivacySection

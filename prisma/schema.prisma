@@ -1,9 +1,6 @@
 // This is your Prisma schema file,
 // learn more about it in the docs: https://pris.ly/d/prisma-schema
 
-// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
-// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
-
 generator client {
   provider = "prisma-client-js"
 }
@@ -13,16 +10,16 @@ datasource db {
 }
 
 model Post {
-  id           String   @id @default(uuid())
-  title        String
-  slug         String   @unique
-  excerpt      String?
-  contentHtml  String   @db.Text
+  id          String  @id @default(uuid())
+  title       String
+  slug        String  @unique
+  excerpt     String?
+  contentHtml String  @db.Text
 
-  status       PostStatus @default(PUBLISHED)
-  publishedAt  DateTime   @default(now())
-  createdAt    DateTime   @default(now())
-  updatedAt    DateTime   @updatedAt
+  status      PostStatus @default(PUBLISHED)
+  publishedAt DateTime   @default(now())
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
 }
 
 enum PostStatus {
@@ -37,49 +34,49 @@ enum QuestionType {
 }
 
 model Quiz {
-  id               String           @id @default(uuid())
-  code             String           @unique // Unique short code e.g. QZ-8821
+  id               String   @id @default(uuid())
+  code             String   @unique // Unique short code e.g. QZ-8821
   title            String
-  description      String?          @db.Text
+  description      String?  @db.Text
   subject          String?
-  difficulty       String?          @default("Medium") // Easy, Medium, Hard
-  timeLimitMinutes Int?             @default(0) // 0 means no time limit
-  isPublished      Boolean          @default(true)
-  createdAt        DateTime         @default(now())
-  updatedAt        DateTime         @updatedAt
+  difficulty       String?  @default("Medium") // Easy, Medium, Hard
+  timeLimitMinutes Int?     @default(0) // 0 means no time limit
+  isPublished      Boolean  @default(true)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
 
-  questions        Question[]
-  submissions      QuizSubmission[]
+  questions   Question[]
+  submissions QuizSubmission[]
 }
 
 model Question {
-  id            String             @id @default(uuid())
+  id            String       @id @default(uuid())
   quizId        String
-  quiz          Quiz               @relation(fields: [quizId], references: [id], onDelete: Cascade)
-  questionText  String             @db.Text
-  type          QuestionType       @default(MCQ)
-  options       Json               // Array of option strings for MCQ/TRUE_FALSE e.g. ["Option A", "Option B"]
-  correctAnswer String             @db.Text // String matching correct choice or reference text
-  explanation   String?            @db.Text
-  points        Int                @default(1)
-  order         Int                @default(0)
-  createdAt     DateTime           @default(now())
+  quiz          Quiz         @relation(fields: [quizId], references: [id], onDelete: Cascade)
+  questionText  String       @db.Text
+  type          QuestionType @default(MCQ)
+  options       Json // Array of option strings for MCQ/TRUE_FALSE e.g. ["Option A", "Option B"]
+  correctAnswer String       @db.Text // String matching correct choice or reference text
+  explanation   String?      @db.Text
+  points        Int          @default(1)
+  order         Int          @default(0)
+  createdAt     DateTime     @default(now())
 
   studentAnswers SubmissionAnswer[]
 }
 
 model QuizSubmission {
-  id               String             @id @default(uuid())
+  id               String   @id @default(uuid())
   quizId           String
-  quiz             Quiz               @relation(fields: [quizId], references: [id], onDelete: Cascade)
+  quiz             Quiz     @relation(fields: [quizId], references: [id], onDelete: Cascade)
   studentName      String
   studentEmail     String?
-  score            Float              @default(0)
-  maxScore         Float              @default(0)
-  timeTakenSeconds Int                @default(0)
-  submittedAt      DateTime           @default(now())
+  score            Float    @default(0)
+  maxScore         Float    @default(0)
+  timeTakenSeconds Int      @default(0)
+  submittedAt      DateTime @default(now())
 
-  answers          SubmissionAnswer[]
+  answers SubmissionAnswer[]
 }
 
 model SubmissionAnswer {
@@ -92,4 +89,285 @@ model SubmissionAnswer {
   isCorrect     Boolean        @default(false)
   pointsAwarded Float          @default(0)
   aiFeedback    String?        @db.Text
-}
+}
+
+// ==========================================
+// SMARTLINK MULTI-TENANT & USER RBAC
+// ==========================================
+
+enum SmartLinkUserRole {
+  SUPER_ADMIN
+  BUSINESS_OWNER
+}
+
+enum BusinessStatus {
+  ACTIVE
+  SUSPENDED
+  DEACTIVATED
+}
+
+model SLUser {
+  id           String            @id @default(uuid())
+  email        String            @unique
+  passwordHash String
+  name         String
+  role         SmartLinkUserRole @default(BUSINESS_OWNER)
+  isActive     Boolean           @default(true)
+  createdAt    DateTime          @default(now())
+  updatedAt    DateTime          @updatedAt
+
+  memberships   SLBusinessMembership[]
+  auditLogs     SLAuditLog[]
+  assignedCards SLCardAssignment[]     @relation("CardAssigner")
+
+  @@index([email])
+}
+
+model SLBusiness {
+  id        String         @id @default(uuid())
+  name      String
+  slug      String         @unique
+  logoUrl   String?
+  status    BusinessStatus @default(ACTIVE)
+  planTier  String         @default("TIER_499")
+  createdAt DateTime       @default(now())
+  updatedAt DateTime       @updatedAt
+
+  memberships SLBusinessMembership[]
+  cards       SLCard[]
+  pages       SLPage[]
+  assignments SLCardAssignment[]
+  scanEvents  SLScanEvent[]
+  auditLogs   SLAuditLog[]
+  feedbacks   SLFeedback[]
+
+  @@index([slug])
+  @@index([status])
+}
+
+model SLBusinessMembership {
+  id         String            @id @default(uuid())
+  userId     String
+  businessId String
+  role       SmartLinkUserRole @default(BUSINESS_OWNER)
+  createdAt  DateTime          @default(now())
+
+  user     SLUser     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  business SLBusiness @relation(fields: [businessId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, businessId])
+  @@index([userId])
+  @@index([businessId])
+}
+
+// ==========================================
+// PHYSICAL CARDS & DYNAMIC SMARTLINK SYSTEM
+// ==========================================
+
+enum PhysicalStatus {
+  BLANK
+  PROGRAMMED
+  VERIFIED
+  DAMAGED
+}
+
+enum AssignmentStatus {
+  UNASSIGNED
+  ASSIGNED
+  SUSPENDED
+  RETIRED
+}
+
+enum RedirectMode {
+  DIRECT
+  LANDING_PAGE
+}
+
+model SLCard {
+  id           String @id @default(uuid())
+  internalCode String @unique // e.g. TC001
+  publicToken  String @unique // Cryptographic random string e.g. 8xKp92LmQw7Z
+
+  // Plan Tier & Self-Serve Activation
+  planTier         String  @default("TIER_299") // TIER_299 | TIER_499 | TIER_999
+  activationPin    String? // e.g. 849201, printed on packaging/box
+  editPasswordHash String? // Optional user-customized password hash
+
+  // Lifecycle & Assignment
+  physicalStatus   PhysicalStatus   @default(BLANK)
+  assignmentStatus AssignmentStatus @default(UNASSIGNED)
+  businessId       String?
+  business         SLBusiness?      @relation(fields: [businessId], references: [id], onDelete: SetNull)
+
+  // Dynamic Routing
+  activeMode    RedirectMode @default(DIRECT)
+  directUrl     String?      @db.Text
+  landingPageId String?
+  landingPage   SLPage?      @relation(fields: [landingPageId], references: [id], onDelete: SetNull)
+
+  // Metadata
+  notes     String?  @db.Text
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  assignments SLCardAssignment[]
+  scanEvents  SLScanEvent[]
+
+  @@index([publicToken])
+  @@index([internalCode])
+  @@index([businessId])
+  @@index([assignmentStatus])
+}
+
+model SLCardAssignment {
+  id               String    @id @default(uuid())
+  cardId           String
+  businessId       String
+  assignedByUserId String
+  assignedAt       DateTime  @default(now())
+  unassignedAt     DateTime?
+  notes            String?   @db.Text
+
+  card       SLCard     @relation(fields: [cardId], references: [id], onDelete: Cascade)
+  business   SLBusiness @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  assignedBy SLUser     @relation("CardAssigner", fields: [assignedByUserId], references: [id])
+
+  @@index([cardId])
+  @@index([businessId])
+}
+
+// ==========================================
+// LANDING PAGE BUILDER & MODULES
+// ==========================================
+
+enum ModuleType {
+  REVIEW
+  MENU
+  SOCIAL
+  WHATSAPP
+  CONTACT
+  WEBSITE
+  MAPS
+  BOOKING
+  OFFERS
+}
+
+model SLPage {
+  id              String     @id @default(uuid())
+  businessId      String
+  business        SLBusiness @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  slug            String     @unique
+  title           String
+  description     String?    @db.Text
+  logoUrl         String?
+  profileImageUrl String?
+  coverImageUrl   String?
+  themeColor      String     @default("#4f46e5")
+  backgroundColor String     @default("#0f172a")
+  buttonStyle     String     @default("rounded-xl") // rounded-md, rounded-xl, rounded-full
+  isPublished     Boolean    @default(true)
+  createdAt       DateTime   @default(now())
+  updatedAt       DateTime   @updatedAt
+
+  modules      SLPageModule[]
+  cards        SLCard[]
+  interactions SLInteractionEvent[]
+
+  @@index([businessId])
+  @@index([slug])
+}
+
+model SLPageModule {
+  id         String     @id @default(uuid())
+  pageId     String
+  page       SLPage     @relation(fields: [pageId], references: [id], onDelete: Cascade)
+  type       ModuleType
+  title      String
+  subtitle   String?
+  configJson Json // Link, phone, social handles, review URL, menu items
+  order      Int        @default(0)
+  isVisible  Boolean    @default(true)
+  createdAt  DateTime   @default(now())
+  updatedAt  DateTime   @updatedAt
+
+  @@index([pageId])
+}
+
+// ==========================================
+// ANALYTICS & AUDIT LOGS
+// ==========================================
+
+enum ScanSource {
+  QR
+  NFC
+  DIRECT
+}
+
+model SLScanEvent {
+  id              String      @id @default(uuid())
+  cardId          String
+  card            SLCard      @relation(fields: [cardId], references: [id], onDelete: Cascade)
+  businessId      String?
+  business        SLBusiness? @relation(fields: [businessId], references: [id], onDelete: SetNull)
+  source          ScanSource  @default(QR)
+  ipHash          String? // Salted hash of IP for privacy-preserving unique session estimation
+  userAgent       String?     @db.Text
+  deviceCategory  String? // Mobile, Tablet, Desktop, Bot
+  browserCategory String? // Chrome, Safari, Firefox, Edge, etc.
+  osCategory      String? // iOS, Android, Windows, macOS, Linux
+  referrer        String?     @db.Text
+  isBot           Boolean     @default(false)
+  createdAt       DateTime    @default(now())
+
+  @@index([cardId, createdAt])
+  @@index([businessId, createdAt])
+  @@index([source])
+  @@index([createdAt])
+}
+
+model SLInteractionEvent {
+  id             String      @id @default(uuid())
+  pageId         String
+  page           SLPage      @relation(fields: [pageId], references: [id], onDelete: Cascade)
+  moduleType     ModuleType?
+  buttonLabel    String?
+  ipHash         String?
+  deviceCategory String?
+  createdAt      DateTime    @default(now())
+
+  @@index([pageId, createdAt])
+}
+
+model SLAuditLog {
+  id           String      @id @default(uuid())
+  userId       String?
+  user         SLUser?     @relation(fields: [userId], references: [id], onDelete: SetNull)
+  businessId   String?
+  business     SLBusiness? @relation(fields: [businessId], references: [id], onDelete: SetNull)
+  action       String // e.g. "CARD_ASSIGNED", "DESTINATION_UPDATED", "MODE_SWITCHED"
+  entityType   String // "SLCard", "SLBusiness", "SLPage"
+  entityId     String
+  metadataJson Json?
+  createdAt    DateTime    @default(now())
+
+  @@index([businessId])
+  @@index([userId])
+  @@index([createdAt])
+}
+
+model SLFeedback {
+  id            String     @id @default(uuid())
+  businessId    String
+  business      SLBusiness @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  pageId        String?
+  rating        Int        // 1, 2, or 3
+  feedback      String     @db.Text
+  customerName  String?
+  customerPhone String?
+  customerEmail String?
+  status        String     @default("PENDING") // PENDING, RESOLVED
+  createdAt     DateTime   @default(now())
+
+  @@index([businessId])
+  @@index([createdAt])
+}

@@ -16,7 +16,12 @@ const Footer = () => {
         { name: "Affiliate Disclosure", href: "/affiliate-disclosure" },
     ];
 
-    if (pathname === "/happy-valentine-day") return null;
+    if (
+        pathname === "/happy-valentine-day" ||
+        pathname?.startsWith("/smartlink") ||
+        pathname?.startsWith("/q/") ||
+        pathname?.startsWith("/n/")
+    ) return null;
 
     return (
         <footer className="relative z-10 border-t border-white/10 py-6 text-center text-sm text-slate-400 bg-slate-950">

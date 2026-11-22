@@ -33,7 +33,13 @@ const Navbar = () => {
         return pathname.startsWith(path);
     };
 
-    if (pathname === "/new-year" || pathname === "/happy-valentine-day") return null;
+    if (
+        pathname === "/new-year" ||
+        pathname === "/happy-valentine-day" ||
+        pathname?.startsWith("/smartlink") ||
+        pathname?.startsWith("/q/") ||
+        pathname?.startsWith("/n/")
+    ) return null;
 
     // Solid background on non-home pages, when scrolled, or when mobile menu is open
     const isHomePage = pathname === "/";
