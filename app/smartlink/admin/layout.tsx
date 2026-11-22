@@ -64,9 +64,6 @@ export default function SuperAdminLayout({ children }: { children: React.ReactNo
               </div>
               <div>
                 <span className="font-bold text-base text-white">SmartLink</span>
-                <span className="ml-2 px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-500/20 text-amber-400 border border-amber-500/30 uppercase">
-                  Super Admin
-                </span>
               </div>
             </Link>
 

@@ -3,9 +3,19 @@
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 
+const MODULE_OPTIONS = [
+  { type: 'REVIEW', label: 'Google Review', icon: '⭐' },
+  { type: 'WHATSAPP', label: 'WhatsApp', icon: '💬' },
+  { type: 'WEBSITE', label: 'Website', icon: '🌐' },
+  { type: 'MENU', label: 'Menu Link', icon: '🍽️' },
+  { type: 'SOCIAL', label: 'Instagram', icon: '📸' },
+  { type: 'MAPS', label: 'Location', icon: '📍' },
+];
+
 export default function LandingPageBuilderPage() {
   const [pages, setPages] = useState<any[]>([]);
   const [activePage, setActivePage] = useState<any>(null);
+  const [planTier, setPlanTier] = useState<string>('TIER_499');
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [notification, setNotification] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
@@ -36,10 +46,21 @@ export default function LandingPageBuilderPage() {
 
   useEffect(() => {
     loadPages();
+    fetch('/api/smartlink/auth/me')
+      .then((r) => r.json())
+      .then((data) => {
+        if (data.success && data.user?.planTier) {
+          setPlanTier(data.user.planTier);
+        }
+      })
+      .catch(() => {});
   }, []);
 
   const selectPage = (page: any) => {
     setActivePage(page);
+    if (page.business?.planTier) {
+      setPlanTier(page.business.planTier);
+    }
     setTitle(page.title || '');
     setSlug(page.slug || '');
     setDescription(page.description || '');
@@ -105,40 +126,62 @@ export default function LandingPageBuilderPage() {
   };
 
   const addModule = (type: string) => {
+    // Prevent duplicate modules - only one button allowed per module type
+    if (modules.some((m) => m.type === type)) {
+      alert(`The ${type} button has already been added to your landing page. Only one button is allowed per link type.`);
+      return;
+    }
+
     let newMod: any = {
       type,
-      title: 'New Module',
+      title: 'New Button',
+      subtitle: '',
       order: modules.length,
       isVisible: true,
       configJson: {},
     };
 
     if (type === 'REVIEW') {
-      newMod.title = 'Review Us on Google ⭐⭐⭐⭐⭐';
-      newMod.subtitle = 'Help our local business grow!';
-      newMod.configJson = { url: 'https://g.page/r/thinkandcode/review', reviewShield: true };
-    } else if (type === 'WHATSAPP') {
-      newMod.title = 'Order via WhatsApp 💬';
-      newMod.subtitle = 'Chat directly with our team';
-      newMod.configJson = { phone: '+919999999999', message: 'Hi! I scanned your SmartLink.' };
-    } else if (type === 'SOCIAL') {
-      newMod.title = 'Follow Our Instagram & Socials 📸';
-      newMod.configJson = { instagram: 'https://instagram.com/thinkandcode', youtube: 'https://youtube.com/@thinkandcode' };
-    } else if (type === 'MENU') {
-      newMod.title = 'View Our Digital Menu ☕';
-      newMod.subtitle = 'Chef specials and drinks';
+      newMod.title = 'Review Us on Google';
+      newMod.subtitle = 'Tap to leave your review on Google';
       newMod.configJson = {
-        items: [
-          { name: 'Specialty Latte', price: '$4.50', description: 'Oat milk & vanilla' },
-          { name: 'Fresh Croissant', price: '$3.50', description: 'Baked daily' },
-        ],
+        url: 'https://g.page/r/thinkandcode/review',
+        reviewShield: planTier === 'TIER_999',
+      };
+    } else if (type === 'WHATSAPP') {
+      newMod.title = 'Chat & Order on WhatsApp';
+      newMod.subtitle = 'Instant response on WhatsApp';
+      newMod.configJson = {
+        phone: '+917000485141',
+        message: 'Hi! I connected via SmartLink.',
       };
     } else if (type === 'WEBSITE') {
-      newMod.title = 'Visit Official Website 🌐';
-      newMod.configJson = { url: 'https://thinkandcode.in' };
+      newMod.title = 'Visit Official Website';
+      newMod.subtitle = 'Explore our catalog & offerings';
+      newMod.configJson = {
+        url: 'https://thinkandcode.in',
+      };
+    } else if (type === 'MENU') {
+      newMod.title = 'Digital Menu & Offerings';
+      newMod.subtitle = 'Explore our catalog & offerings';
+      newMod.configJson = {
+        url: 'https://thinkandcode.in/menu',
+        menuUrl: 'https://thinkandcode.in/menu',
+      };
+    } else if (type === 'SOCIAL') {
+      newMod.title = 'Follow Us on Instagram';
+      newMod.subtitle = 'Latest updates & stories';
+      newMod.configJson = {
+        instagram: 'https://instagram.com/thinkandcode',
+        url: 'https://instagram.com/thinkandcode',
+      };
     } else if (type === 'MAPS') {
-      newMod.title = 'Get Directions on Maps 📍';
-      newMod.configJson = { address: 'ThinkAndCode Studio, 123 Innovation Way' };
+      newMod.title = 'Find Our Location';
+      newMod.subtitle = 'Get directions on Google Maps';
+      newMod.configJson = {
+        url: '',
+        address: 'ThinkAndCode Studio, 123 Innovation Way',
+      };
     }
 
     setModules([...modules, newMod]);
@@ -165,6 +208,8 @@ export default function LandingPageBuilderPage() {
     updated[index].configJson = { ...updated[index].configJson, [configKey]: val };
     setModules(updated);
   };
+
+  const isGrowthPlan = planTier === 'TIER_999';
 
   if (loading) {
     return (
@@ -313,7 +358,7 @@ export default function LandingPageBuilderPage() {
               <div className="grid grid-cols-2 gap-4 pt-2">
                 <div>
                   <label className="block text-xs font-semibold uppercase text-slate-400 mb-1">
-                    Theme Button Color
+                    Button Color
                   </label>
                   <div className="flex items-center gap-2">
                     <input
@@ -358,7 +403,7 @@ export default function LandingPageBuilderPage() {
               <div className="flex items-center justify-between">
                 <div>
                   <h2 className="text-base font-bold text-white">2. Interactive Modules & Buttons</h2>
-                  <p className="text-xs text-slate-400">Configure what modules appear on the customer's phone</p>
+                  <p className="text-xs text-slate-400">Configure what buttons appear on the customer's phone (one per link)</p>
                 </div>
               </div>
 
@@ -374,7 +419,6 @@ export default function LandingPageBuilderPage() {
                         <span className="px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-400 border border-indigo-500/30 font-bold text-[10px] uppercase">
                           {mod.type}
                         </span>
-                        <span className="font-bold text-sm text-white">{mod.title}</span>
                       </div>
 
                       <div className="flex items-center gap-2 text-xs">
@@ -390,15 +434,16 @@ export default function LandingPageBuilderPage() {
                         <button
                           type="button"
                           onClick={() => removeModule(index)}
-                          className="text-red-400 hover:text-red-300 text-xs cursor-pointer"
+                          className="text-red-400 hover:text-red-300 text-xs cursor-pointer p-1"
+                          title="Remove Button"
                         >
                           ✕
                         </button>
                       </div>
                     </div>
 
-                    {/* Module inputs depending on type */}
-                    <div className="space-y-2 pt-1 text-xs">
+                    {/* Common Button Label and Subtitle Inputs */}
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
                       <div>
                         <label className="text-[10px] text-slate-400 font-semibold uppercase">Button Label</label>
                         <input
@@ -408,7 +453,21 @@ export default function LandingPageBuilderPage() {
                           className="w-full mt-0.5 px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-800 text-white text-xs"
                         />
                       </div>
+                      <div>
+                        <label className="text-[10px] text-slate-400 font-semibold uppercase">Subtitle (Optional)</label>
+                        <input
+                          type="text"
+                          value={mod.subtitle || ''}
+                          onChange={(e) => updateModuleField(index, 'subtitle', e.target.value)}
+                          placeholder="e.g. Tap to connect"
+                          className="w-full mt-0.5 px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-800 text-white text-xs"
+                        />
+                      </div>
+                    </div>
 
+                    {/* Module inputs depending on type */}
+                    <div className="space-y-2 pt-1 text-xs">
+                      {/* 1. REVIEW */}
                       {mod.type === 'REVIEW' && (
                         <div className="space-y-2">
                           <div>
@@ -422,35 +481,39 @@ export default function LandingPageBuilderPage() {
                             />
                           </div>
 
-                          <label className="flex items-start gap-2.5 p-2.5 rounded-lg bg-amber-500/10 border border-amber-500/20 cursor-pointer">
-                            <input
-                              type="checkbox"
-                              checked={Boolean(mod.configJson?.reviewShield)}
-                              onChange={(e) => updateModuleConfig(index, 'reviewShield', e.target.checked)}
-                              className="mt-0.5 w-4 h-4 rounded text-orange-600 focus:ring-orange-500 bg-slate-900 border-slate-700"
-                            />
-                            <div>
-                              <div className="text-xs text-amber-300 font-bold flex items-center gap-1.5">
-                                <span>🛡️</span>
-                                <span>Smart Review Shield Active (Growth Tier)</span>
+                          {/* Smart Review Shield toggle is strictly shown ONLY on Growth Plan (TIER_999) */}
+                          {isGrowthPlan && (
+                            <label className="flex items-start gap-2.5 p-2.5 rounded-lg bg-amber-500/10 border border-amber-500/20 cursor-pointer">
+                              <input
+                                type="checkbox"
+                                checked={Boolean(mod.configJson?.reviewShield)}
+                                onChange={(e) => updateModuleConfig(index, 'reviewShield', e.target.checked)}
+                                className="mt-0.5 w-4 h-4 rounded text-orange-600 focus:ring-orange-500 bg-slate-900 border-slate-700"
+                              />
+                              <div>
+                                <div className="text-xs text-amber-300 font-bold flex items-center gap-1.5">
+                                  <span>🛡️</span>
+                                  <span>Smart Review Shield Active (Growth Tier)</span>
+                                </div>
+                                <p className="text-[10px] text-slate-400 mt-0.5 leading-snug">
+                                  Only 4–5 star raters go to Google Maps. 1–3 star negative feedback is intercepted privately into your dashboard inbox.
+                                </p>
                               </div>
-                              <p className="text-[10px] text-slate-400 mt-0.5 leading-snug">
-                                Only 4–5 star raters go to Google Maps. 1–3 star negative feedback is intercepted privately into your dashboard inbox.
-                              </p>
-                            </div>
-                          </label>
+                            </label>
+                          )}
                         </div>
                       )}
 
+                      {/* 2. WHATSAPP */}
                       {mod.type === 'WHATSAPP' && (
-                        <div className="grid grid-cols-2 gap-2">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                           <div>
                             <label className="text-[10px] text-slate-400 font-semibold uppercase">Phone (with country code)</label>
                             <input
                               type="text"
                               value={mod.configJson?.phone || ''}
                               onChange={(e) => updateModuleConfig(index, 'phone', e.target.value)}
-                              placeholder="+919999999999"
+                              placeholder="+919826155650"
                               className="w-full mt-0.5 px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-800 text-white text-xs"
                             />
                           </div>
@@ -467,34 +530,10 @@ export default function LandingPageBuilderPage() {
                         </div>
                       )}
 
-                      {mod.type === 'SOCIAL' && (
-                        <div className="grid grid-cols-2 gap-2">
-                          <div>
-                            <label className="text-[10px] text-slate-400 font-semibold uppercase">Instagram URL</label>
-                            <input
-                              type="text"
-                              value={mod.configJson?.instagram || ''}
-                              onChange={(e) => updateModuleConfig(index, 'instagram', e.target.value)}
-                              placeholder="https://instagram.com/..."
-                              className="w-full mt-0.5 px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-800 text-white text-xs"
-                            />
-                          </div>
-                          <div>
-                            <label className="text-[10px] text-slate-400 font-semibold uppercase">YouTube URL</label>
-                            <input
-                              type="text"
-                              value={mod.configJson?.youtube || ''}
-                              onChange={(e) => updateModuleConfig(index, 'youtube', e.target.value)}
-                              placeholder="https://youtube.com/..."
-                              className="w-full mt-0.5 px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-800 text-white text-xs"
-                            />
-                          </div>
-                        </div>
-                      )}
-
+                      {/* 3. WEBSITE */}
                       {mod.type === 'WEBSITE' && (
                         <div>
-                          <label className="text-[10px] text-slate-400 font-semibold uppercase">Website URL</label>
+                          <label className="text-[10px] text-slate-400 font-semibold uppercase">Official Website URL</label>
                           <input
                             type="text"
                             value={mod.configJson?.url || ''}
@@ -504,59 +543,100 @@ export default function LandingPageBuilderPage() {
                           />
                         </div>
                       )}
+
+                      {/* 4. MENU */}
+                      {mod.type === 'MENU' && (
+                        <div>
+                          <label className="text-[10px] text-slate-400 font-semibold uppercase">Digital Menu Link (URL)</label>
+                          <input
+                            type="text"
+                            value={mod.configJson?.url || mod.configJson?.menuUrl || ''}
+                            onChange={(e) => {
+                              updateModuleConfig(index, 'url', e.target.value);
+                              updateModuleConfig(index, 'menuUrl', e.target.value);
+                            }}
+                            placeholder="https://yourcafe.com/menu"
+                            className="w-full mt-0.5 px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-800 text-white font-mono text-xs"
+                          />
+                        </div>
+                      )}
+
+                      {/* 5. INSTAGRAM (SOCIAL) */}
+                      {mod.type === 'SOCIAL' && (
+                        <div>
+                          <label className="text-[10px] text-slate-400 font-semibold uppercase">Instagram Profile URL</label>
+                          <input
+                            type="text"
+                            value={mod.configJson?.instagram || mod.configJson?.url || ''}
+                            onChange={(e) => {
+                              updateModuleConfig(index, 'instagram', e.target.value);
+                              updateModuleConfig(index, 'url', e.target.value);
+                            }}
+                            placeholder="https://instagram.com/yourbusiness"
+                            className="w-full mt-0.5 px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-800 text-white text-xs font-mono"
+                          />
+                        </div>
+                      )}
+
+                      {/* 6. MAPS & LOCATION */}
+                      {mod.type === 'MAPS' && (
+                        <div className="space-y-2">
+                          <div>
+                            <label className="text-[10px] text-slate-400 font-semibold uppercase">Google Maps Link (URL)</label>
+                            <input
+                              type="text"
+                              value={mod.configJson?.url || ''}
+                              onChange={(e) => updateModuleConfig(index, 'url', e.target.value)}
+                              placeholder="https://maps.app.goo.gl/..."
+                              className="w-full mt-0.5 px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-800 text-white font-mono text-xs"
+                            />
+                          </div>
+                          <div>
+                            <label className="text-[10px] text-slate-400 font-semibold uppercase">Or Business Physical Address</label>
+                            <input
+                              type="text"
+                              value={mod.configJson?.address || ''}
+                              onChange={(e) => updateModuleConfig(index, 'address', e.target.value)}
+                              placeholder="e.g. Shop 4, Near City Mall, Indore"
+                              className="w-full mt-0.5 px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-800 text-white text-xs"
+                            />
+                          </div>
+                        </div>
+                      )}
                     </div>
                   </div>
                 ))}
               </div>
 
-              {/* Add New Module Buttons */}
+              {/* Add New Module Buttons (One per link) */}
               <div className="pt-2">
                 <div className="text-xs text-slate-400 font-semibold uppercase tracking-wider mb-2">
-                  + Add Interactive Module
+                  + Add Interactive Module (One per link)
                 </div>
                 <div className="flex flex-wrap gap-2 text-xs">
-                  <button
-                    type="button"
-                    onClick={() => addModule('REVIEW')}
-                    className="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 cursor-pointer"
-                  >
-                    ⭐ Google Review
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => addModule('WHATSAPP')}
-                    className="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 cursor-pointer"
-                  >
-                    💬 WhatsApp Order
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => addModule('MENU')}
-                    className="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 cursor-pointer"
-                  >
-                    ☕ Digital Menu
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => addModule('SOCIAL')}
-                    className="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 cursor-pointer"
-                  >
-                    📸 Social Links
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => addModule('WEBSITE')}
-                    className="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 cursor-pointer"
-                  >
-                    🌐 Website Link
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => addModule('MAPS')}
-                    className="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 cursor-pointer"
-                  >
-                    📍 Maps & Location
-                  </button>
+                  {MODULE_OPTIONS.map((opt) => {
+                    const isAdded = modules.some((m) => m.type === opt.type);
+                    return (
+                      <button
+                        key={opt.type}
+                        type="button"
+                        disabled={isAdded}
+                        onClick={() => addModule(opt.type)}
+                        className={`px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-all ${
+                          isAdded
+                            ? 'bg-slate-900/60 text-slate-500 border border-slate-800 cursor-not-allowed opacity-60'
+                            : 'bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 cursor-pointer hover:border-slate-600'
+                        }`}
+                        title={isAdded ? 'Already added to page' : `Add ${opt.label} button`}
+                      >
+                        <span>{opt.icon}</span>
+                        <span>{opt.label}</span>
+                        {isAdded && (
+                          <span className="text-[10px] text-emerald-400 font-bold ml-0.5">✓ Added</span>
+                        )}
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
             </div>
@@ -610,20 +690,57 @@ export default function LandingPageBuilderPage() {
 
               {/* Live Buttons Stack */}
               <div className="space-y-2.5 my-auto">
-                {modules.filter((m) => m.isVisible).map((mod, i) => (
-                  <div
-                    key={i}
-                    className={`py-3 px-4 ${buttonStyle} text-white font-semibold text-xs shadow-lg transition-transform hover:scale-[1.02] cursor-pointer text-center`}
-                    style={{ backgroundColor: themeColor }}
-                  >
-                    {mod.title}
-                  </div>
-                ))}
+                {modules.filter((m) => m.isVisible).map((mod, i) => {
+                  let btnBg = themeColor;
+                  let icon = '✨';
+
+                  if (mod.type === 'REVIEW') {
+                    icon = '⭐';
+                    btnBg = '#ea580c';
+                  } else if (mod.type === 'WHATSAPP') {
+                    icon = '💬';
+                    btnBg = '#059669';
+                  } else if (mod.type === 'SOCIAL') {
+                    icon = '📸';
+                    btnBg = '#d946ef';
+                  } else if (mod.type === 'MENU') {
+                    icon = '🍽️';
+                    btnBg = '#3b82f6';
+                  } else if (mod.type === 'WEBSITE') {
+                    icon = '🌐';
+                    btnBg = '#0284c7';
+                  } else if (mod.type === 'MAPS') {
+                    icon = '📍';
+                    btnBg = '#0d9488';
+                  }
+
+                  return (
+                    <div
+                      key={i}
+                      className={`py-3 px-4 ${buttonStyle} text-white font-semibold text-xs shadow-lg transition-transform hover:scale-[1.02] cursor-pointer text-center`}
+                      style={{ backgroundColor: btnBg }}
+                    >
+                      <div className="flex items-center justify-center gap-1.5">
+                        <span>{icon}</span>
+                        <span>{mod.title}</span>
+                      </div>
+                      {mod.subtitle && (
+                        <div className="text-[10px] text-white/80 font-normal mt-0.5">
+                          {mod.subtitle}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
               </div>
 
               {/* Bottom Watermark */}
               <div className="text-[10px] text-slate-500 pb-2">
-                Powered by ThinkAndCode SmartLink
+                Powered by <Link href="https://thinkandcode.in" target="_blank" rel="noopener noreferrer" className="underline">
+                  ThinkAndCode
+                </Link> <Link href="https://thinkandcode.in/smartlink" target="_blank" rel="noopener noreferrer" className="underline">
+                  SmartLink
+                </Link>
               </div>
             </div>
           </div>

@@ -6,7 +6,7 @@ export async function findPageBySlug(slug: string) {
     where: { slug: slug.toLowerCase().trim() },
     include: {
       business: {
-        select: { id: true, name: true, logoUrl: true, status: true },
+        select: { id: true, name: true, logoUrl: true, status: true, planTier: true },
       },
       modules: {
         where: { isVisible: true },
@@ -20,6 +20,9 @@ export async function findPageById(id: string) {
   return prisma.sLPage.findUnique({
     where: { id },
     include: {
+      business: {
+        select: { id: true, name: true, planTier: true },
+      },
       modules: {
         orderBy: { order: 'asc' },
       },
@@ -35,6 +38,9 @@ export async function listPagesByBusiness(businessId: string) {
     where: { businessId },
     orderBy: { updatedAt: 'desc' },
     include: {
+      business: {
+        select: { id: true, name: true, planTier: true },
+      },
       modules: {
         orderBy: { order: 'asc' },
       },

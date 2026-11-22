@@ -25,6 +25,7 @@ export async function GET(req: NextRequest) {
       businessId: primaryMembership?.businessId || session.businessId,
       businessName: primaryMembership?.business?.name,
       businessSlug: primaryMembership?.business?.slug,
+      planTier: primaryMembership?.business?.planTier || 'TIER_499',
       memberships: user.memberships.map((m: any) => ({
         businessId: m.businessId,
         businessName: m.business?.name,

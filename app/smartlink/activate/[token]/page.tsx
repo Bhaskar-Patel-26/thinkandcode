@@ -545,7 +545,7 @@ export default function ActivateCardPage() {
                 </button>
                 <button
                   type="button"
-                  onClick={() => setTargetUrl('https://wa.me/919999999999')}
+                  onClick={() => setTargetUrl('https://wa.me/917000485141')}
                   className="px-2 py-0.5 rounded-md bg-slate-800 hover:bg-slate-700 text-emerald-300"
                 >
                   💬 WhatsApp

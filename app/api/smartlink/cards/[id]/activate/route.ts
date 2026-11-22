@@ -262,7 +262,7 @@ export async function POST(
             type: 'SOCIAL',
             title: 'Follow Us on Instagram',
             subtitle: 'Check out our latest stories & updates',
-            configJson: { url: igUrl },
+            configJson: { url: igUrl, instagram: igUrl },
             order: orderIndex++,
             isVisible: true,
           });
@@ -270,11 +270,15 @@ export async function POST(
 
         // 4. Menu / Website Module
         if (links?.websiteOrMenu && links.websiteOrMenu.trim()) {
+          let menuUrl = links.websiteOrMenu.trim();
+          if (!menuUrl.startsWith('http://') && !menuUrl.startsWith('https://')) {
+            menuUrl = `https://${menuUrl}`;
+          }
           modules.push({
             type: 'MENU',
             title: 'Digital Menu & Website',
             subtitle: 'Explore our catalog & offerings',
-            configJson: { url: links.websiteOrMenu.trim() },
+            configJson: { url: menuUrl, menuUrl },
             order: orderIndex++,
             isVisible: true,
           });

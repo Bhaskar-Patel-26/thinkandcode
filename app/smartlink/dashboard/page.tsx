@@ -7,6 +7,7 @@ export default function BusinessDashboardOverview() {
   const [cards, setCards] = useState<any[]>([]);
   const [analytics, setAnalytics] = useState<any>(null);
   const [feedbacks, setFeedbacks] = useState<any[]>([]);
+  const [userPlanTier, setUserPlanTier] = useState<string>('TIER_499');
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -14,11 +15,15 @@ export default function BusinessDashboardOverview() {
       fetch('/api/smartlink/cards').then((r) => r.json()),
       fetch('/api/smartlink/analytics').then((r) => r.json()),
       fetch('/api/smartlink/feedback').then((r) => r.json()),
+      fetch('/api/smartlink/auth/me').then((r) => r.json()),
     ])
-      .then(([cardsData, analyticsData, feedbackData]) => {
+      .then(([cardsData, analyticsData, feedbackData, authData]) => {
         if (cardsData.success) setCards(cardsData.cards);
         if (analyticsData.success) setAnalytics(analyticsData.analytics);
         if (feedbackData.success) setFeedbacks(feedbackData.feedbacks || []);
+        if (authData.success && authData.user?.planTier) {
+          setUserPlanTier(authData.user.planTier);
+        }
       })
       .finally(() => setLoading(false));
   }, []);
@@ -49,6 +54,9 @@ export default function BusinessDashboardOverview() {
 
   const activeCards = cards.filter((c) => c.assignmentStatus === 'ASSIGNED');
   const primaryCard = cards[0];
+  const hasTier999Card =
+    cards.some((c) => c.planTier === 'TIER_999' || c.business?.planTier === 'TIER_999') ||
+    userPlanTier === 'TIER_999';
 
   return (
     <>
@@ -249,101 +257,133 @@ export default function BusinessDashboardOverview() {
           </div>
         </div>
 
-        {/* 5. Mobile Smart Review Shield Feedbacks */}
+        {/* 5. Mobile Smart Review Shield Feedbacks OR ₹999 Growth Upsell */}
         <div className="px-3 pb-6">
-          <div className="bg-slate-900 border border-slate-800 rounded-2xl p-4 shadow-lg space-y-3">
-            <div className="flex items-center justify-between border-b border-slate-800 pb-2">
-              <div className="flex items-center gap-1.5">
-                <span className="text-sm">🛡️</span>
-                <div>
-                  <div className="font-bold text-xs text-white">Smart Review Shield</div>
-                  <div className="text-[10px] text-slate-400">Private customer feedback</div>
+          {hasTier999Card ? (
+            <div className="bg-slate-900 border border-slate-800 rounded-2xl p-4 shadow-lg space-y-3">
+              <div className="flex items-center justify-between border-b border-slate-800 pb-2">
+                <div className="flex items-center gap-1.5">
+                  <span className="text-sm">🛡️</span>
+                  <div>
+                    <div className="font-bold text-xs text-white">Smart Review Shield</div>
+                    <div className="text-[10px] text-slate-400">Private customer feedback</div>
+                  </div>
                 </div>
+                <span
+                  className={`px-2 py-0.5 rounded text-[9px] font-bold ${
+                    feedbacks.some((f) => f.status === 'PENDING')
+                      ? 'bg-amber-500/20 text-amber-400 border border-amber-500/30'
+                      : 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30'
+                  }`}
+                >
+                  {feedbacks.filter((f) => f.status === 'PENDING').length} Pending
+                </span>
               </div>
-              <span
-                className={`px-2 py-0.5 rounded text-[9px] font-bold ${
-                  feedbacks.some((f) => f.status === 'PENDING')
-                    ? 'bg-amber-500/20 text-amber-400 border border-amber-500/30'
-                    : 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30'
-                }`}
-              >
-                {feedbacks.filter((f) => f.status === 'PENDING').length} Pending
-              </span>
-            </div>
 
-            <div className="space-y-2.5">
-              {feedbacks.length > 0 ? (
-                feedbacks.map((f) => (
-                  <div
-                    key={f.id}
-                    className="p-3 rounded-xl bg-slate-950/70 border border-slate-800/80 space-y-2 text-xs"
-                  >
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-1.5">
-                        <span className="text-amber-400 font-bold text-xs">
-                          {'★'.repeat(f.rating)}{'☆'.repeat(5 - f.rating)}
-                        </span>
-                        <span className="text-[10px] font-bold text-slate-400">
-                          ({f.rating}/5 Stars)
+              <div className="space-y-2.5">
+                {feedbacks.length > 0 ? (
+                  feedbacks.map((f) => (
+                    <div
+                      key={f.id}
+                      className="p-3 rounded-xl bg-slate-950/70 border border-slate-800/80 space-y-2 text-xs"
+                    >
+                      <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-1.5">
+                          <span className="text-amber-400 font-bold text-xs">
+                            {'★'.repeat(f.rating)}{'☆'.repeat(5 - f.rating)}
+                          </span>
+                          <span className="text-[10px] font-bold text-slate-400">
+                            ({f.rating}/5 Stars)
+                          </span>
+                        </div>
+                        <span
+                          className={`px-1.5 py-0.5 rounded text-[9px] font-bold uppercase ${
+                            f.status === 'RESOLVED'
+                              ? 'bg-emerald-500/20 text-emerald-400'
+                              : 'bg-red-500/20 text-red-400'
+                          }`}
+                        >
+                          {f.status}
                         </span>
                       </div>
-                      <span
-                        className={`px-1.5 py-0.5 rounded text-[9px] font-bold uppercase ${
-                          f.status === 'RESOLVED'
-                            ? 'bg-emerald-500/20 text-emerald-400'
-                            : 'bg-red-500/20 text-red-400'
-                        }`}
-                      >
-                        {f.status}
-                      </span>
-                    </div>
 
-                    <p className="text-white text-xs leading-relaxed italic bg-slate-900/50 p-2 rounded-lg border border-slate-800/50">
-                      "{f.feedback}"
-                    </p>
+                      <p className="text-white text-xs leading-relaxed italic bg-slate-900/50 p-2 rounded-lg border border-slate-800/50">
+                        "{f.feedback}"
+                      </p>
 
-                    <div className="flex items-center justify-between pt-1 text-[10px] text-slate-400">
-                      <div>
-                        {f.customerName ? (
-                          <span className="text-slate-200 font-semibold">{f.customerName}</span>
-                        ) : (
-                          <span>Anonymous</span>
-                        )}
-                        {f.customerPhone && (
-                          <a
-                            href={`tel:${f.customerPhone}`}
-                            className="ml-2 text-indigo-400 font-mono hover:underline"
-                          >
-                            📞 {f.customerPhone}
-                          </a>
-                        )}
+                      <div className="flex items-center justify-between pt-1 text-[10px] text-slate-400">
+                        <div>
+                          {f.customerName ? (
+                            <span className="text-slate-200 font-semibold">{f.customerName}</span>
+                          ) : (
+                            <span>Anonymous</span>
+                          )}
+                          {f.customerPhone && (
+                            <a
+                              href={`tel:${f.customerPhone}`}
+                              className="ml-2 text-indigo-400 font-mono hover:underline"
+                            >
+                              📞 {f.customerPhone}
+                            </a>
+                          )}
+                        </div>
+                        <span>
+                          {new Date(f.createdAt).toLocaleDateString([], { month: 'short', day: 'numeric' })}
+                        </span>
                       </div>
-                      <span>
-                        {new Date(f.createdAt).toLocaleDateString([], { month: 'short', day: 'numeric' })}
-                      </span>
-                    </div>
 
-                    {f.status === 'PENDING' && (
-                      <button
-                        onClick={() => handleResolveFeedback(f.id)}
-                        className="w-full mt-1 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-bold transition-all cursor-pointer"
-                      >
-                        ✓ Mark as Resolved
-                      </button>
-                    )}
+                      {f.status === 'PENDING' && (
+                        <button
+                          onClick={() => handleResolveFeedback(f.id)}
+                          className="w-full mt-1 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-bold transition-all cursor-pointer"
+                        >
+                          ✓ Mark as Resolved
+                        </button>
+                      )}
+                    </div>
+                  ))
+                ) : (
+                  <div className="text-center py-4 text-slate-500 text-xs space-y-1">
+                    <div className="text-base">🛡️</div>
+                    <div className="font-medium text-slate-400 text-xs">Public rating 100% shielded</div>
+                    <div className="text-[10px] text-slate-500">
+                      Negative reviews (1–3★) are intercepted here. 4–5★ reviews go to Google Maps.
+                    </div>
                   </div>
-                ))
-              ) : (
-                <div className="text-center py-4 text-slate-500 text-xs space-y-1">
-                  <div className="text-base">🛡️</div>
-                  <div className="font-medium text-slate-400 text-xs">Public rating 100% shielded</div>
-                  <div className="text-[10px] text-slate-500">
-                    Negative reviews (1–3★) are intercepted here. 4–5★ reviews go to Google Maps.
+                )}
+              </div>
+            </div>
+          ) : (
+            <div className="bg-gradient-to-br from-slate-900 via-indigo-950/50 to-slate-900 border border-amber-500/30 rounded-2xl p-4 shadow-xl space-y-3 relative overflow-hidden">
+              <div className="absolute top-0 right-0 w-32 h-32 bg-amber-500/10 rounded-full blur-2xl pointer-events-none" />
+
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <span className="text-xl">🛡️</span>
+                  <div>
+                    <div className="font-bold text-xs text-white">Smart Review Shield</div>
+                    <div className="text-[10px] text-amber-400 font-semibold">₹999 Growth Card Feature</div>
                   </div>
                 </div>
-              )}
+                <span className="px-2 py-0.5 rounded text-[9px] font-bold uppercase bg-amber-500/20 text-amber-300 border border-amber-500/30">
+                  LOCKED
+                </span>
+              </div>
+
+              <p className="text-[11px] text-slate-300 leading-relaxed">
+                Want to protect your 5-star Google rating? With a ₹999 Growth Card, low ratings (1–3★) are intercepted privately here so you can resolve customer complaints before they reach Google Maps.
+              </p>
+
+              <a
+                href="https://wa.me/917000485141?text=Hello%20ThinkAndCode!%20I%20want%20to%20order%20the%20₹999%20Growth%20Card%20with%20Smart%20Review%20Shield."
+                target="_blank"
+                rel="noopener noreferrer"
+                className="block w-full py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 text-white font-bold text-xs text-center shadow-lg shadow-orange-600/30 transition-all active:scale-95"
+              >
+                Upgrade to ₹999 Growth Card →
+              </a>
             </div>
-          </div>
+          )}
         </div>
       </div>
 
@@ -522,133 +562,200 @@ export default function BusinessDashboardOverview() {
           </div>
         </div>
 
-        {/* Smart Review Shield - Intercepted Negative Reviews Inbox */}
-        <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-6 shadow-xl space-y-5">
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-4 border-b border-slate-800">
-            <div>
-              <div className="flex items-center gap-2.5">
-                <span className="text-xl">🛡️</span>
-                <h3 className="font-bold text-lg text-white">
-                  Smart Review Shield — Private Feedback Inbox
-                </h3>
-                <span className="px-2 py-0.5 rounded text-[10px] font-extrabold uppercase bg-amber-500/20 text-amber-400 border border-amber-500/30">
-                  Growth ₹999 Shield
-                </span>
+        {/* Smart Review Shield - Intercepted Negative Reviews Inbox OR ₹999 Growth Upsell Banner */}
+        {hasTier999Card ? (
+          <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-6 shadow-xl space-y-5">
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-4 border-b border-slate-800">
+              <div>
+                <div className="flex items-center gap-2.5">
+                  <span className="text-xl">🛡️</span>
+                  <h3 className="font-bold text-lg text-white">
+                    Smart Review Shield — Private Feedback Inbox
+                  </h3>
+                  <span className="px-2 py-0.5 rounded text-[10px] font-extrabold uppercase bg-amber-500/20 text-amber-400 border border-amber-500/30">
+                    Growth ₹999 Shield Active
+                  </span>
+                </div>
+                <p className="text-xs text-slate-400 mt-1">
+                  Negative ratings (1–3 stars) intercepted privately before reaching Google Maps. Review customer complaints and reach out directly to resolve them.
+                </p>
               </div>
-              <p className="text-xs text-slate-400 mt-1">
-                Negative ratings (1–3 stars) intercepted privately before reaching Google Maps. Review customer complaints and reach out directly to resolve them.
-              </p>
+
+              <div className="flex items-center gap-3">
+                <div className="flex items-center gap-2 text-xs">
+                  <span className="px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-800 text-slate-300 font-medium">
+                    Total Intercepted: <strong className="text-white">{feedbacks.length}</strong>
+                  </span>
+                  <span className="px-2.5 py-1 rounded-lg bg-amber-500/10 border border-amber-500/20 text-amber-400 font-medium">
+                    Pending Action:{' '}
+                    <strong className="text-amber-300">
+                      {feedbacks.filter((f) => f.status === 'PENDING').length}
+                    </strong>
+                  </span>
+                </div>
+              </div>
             </div>
 
-            <div className="flex items-center gap-3">
-              <div className="flex items-center gap-2 text-xs">
-                <span className="px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-800 text-slate-300 font-medium">
-                  Total Intercepted: <strong className="text-white">{feedbacks.length}</strong>
-                </span>
-                <span className="px-2.5 py-1 rounded-lg bg-amber-500/10 border border-amber-500/20 text-amber-400 font-medium">
-                  Pending Action:{' '}
-                  <strong className="text-amber-300">
-                    {feedbacks.filter((f) => f.status === 'PENDING').length}
-                  </strong>
-                </span>
+            {feedbacks.length > 0 ? (
+              <div className="divide-y divide-slate-800/60">
+                {feedbacks.map((item) => (
+                  <div key={item.id} className="py-4 flex flex-col md:flex-row md:items-start justify-between gap-4">
+                    <div className="space-y-2 flex-1">
+                      <div className="flex items-center gap-3">
+                        <div className="flex text-amber-400 text-sm">
+                          {'★'.repeat(item.rating)}{'☆'.repeat(5 - item.rating)}
+                        </div>
+                        <span className="text-xs font-bold text-slate-400">
+                          {item.rating} / 5 Stars
+                        </span>
+                        <span
+                          className={`px-2 py-0.5 rounded text-[10px] font-extrabold uppercase ${
+                            item.status === 'RESOLVED'
+                              ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30'
+                              : 'bg-red-500/20 text-red-400 border border-red-500/30'
+                          }`}
+                        >
+                          {item.status}
+                        </span>
+                        <span className="text-xs text-slate-500">
+                          {new Date(item.createdAt).toLocaleString([], {
+                            month: 'short',
+                            day: 'numeric',
+                            hour: '2-digit',
+                            minute: '2-digit',
+                          })}
+                        </span>
+                      </div>
+
+                      <div className="p-3 rounded-xl bg-slate-950/70 border border-slate-800/80 text-sm text-slate-200">
+                        "{item.feedback}"
+                      </div>
+
+                      <div className="flex flex-wrap items-center gap-4 text-xs text-slate-400">
+                        <div>
+                          Customer: <strong className="text-white">{item.customerName || 'Anonymous Customer'}</strong>
+                        </div>
+                        {item.customerPhone && (
+                          <div>
+                            Phone:{' '}
+                            <a
+                              href={`tel:${item.customerPhone}`}
+                              className="text-indigo-400 font-mono hover:underline"
+                            >
+                              📞 {item.customerPhone}
+                            </a>
+                          </div>
+                        )}
+                        {item.customerEmail && (
+                          <div>
+                            Email:{' '}
+                            <a
+                              href={`mailto:${item.customerEmail}`}
+                              className="text-indigo-400 font-mono hover:underline"
+                            >
+                              ✉️ {item.customerEmail}
+                            </a>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="flex items-center gap-2 self-start md:self-center">
+                      {item.status === 'PENDING' ? (
+                        <button
+                          onClick={() => handleResolveFeedback(item.id)}
+                          className="px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold shadow-md shadow-emerald-600/20 transition-all flex items-center gap-1.5 cursor-pointer"
+                        >
+                          <span>✓</span>
+                          <span>Mark Resolved</span>
+                        </button>
+                      ) : (
+                        <span className="text-xs text-emerald-400 font-medium flex items-center gap-1">
+                          <span>✓</span> Resolved
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <div className="py-10 text-center space-y-2">
+                <div className="w-12 h-12 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 mx-auto flex items-center justify-center text-2xl">
+                  🛡️
+                </div>
+                <h4 className="text-sm font-bold text-white">Your Public Rating is 100% Shielded</h4>
+                <p className="text-xs text-slate-400 max-w-md mx-auto">
+                  No negative reviews have been intercepted yet. When a visitor gives 1–3 stars on your landing page, their feedback will appear here privately instead of going to Google Maps.
+                </p>
+              </div>
+            )}
+          </div>
+        ) : (
+          <div className="relative overflow-hidden bg-gradient-to-br from-slate-900 via-indigo-950/40 to-slate-900 border border-amber-500/30 rounded-2xl p-6 shadow-xl space-y-4">
+            <div className="absolute top-0 right-0 w-80 h-80 bg-amber-500/5 rounded-full blur-3xl pointer-events-none" />
+
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-slate-800">
+              <div className="flex items-center gap-3">
+                <div className="w-12 h-12 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-2xl">
+                  🛡️
+                </div>
+                <div>
+                  <div className="flex items-center gap-2">
+                    <h3 className="font-extrabold text-lg text-white">Smart Review Shield</h3>
+                    <span className="px-2.5 py-0.5 rounded text-[10px] font-extrabold uppercase bg-amber-500/20 text-amber-400 border border-amber-500/30">
+                      ₹999 Growth Plan Exclusive
+                    </span>
+                  </div>
+                  <p className="text-xs text-slate-400 mt-0.5">
+                    Private customer feedback interception & Google Maps reputation protection
+                  </p>
+                </div>
+              </div>
+
+              <a
+                href="https://wa.me/917000485141?text=Hello%20ThinkAndCode!%20I%20want%20to%20upgrade%20my%20business%20to%20the%20₹999%20Growth%20Card%20with%20Smart%20Review%20Shield."
+                target="_blank"
+                rel="noopener noreferrer"
+                className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 text-white font-bold text-xs sm:text-sm shadow-lg shadow-orange-600/30 transition-all flex items-center gap-2 self-start sm:self-auto cursor-pointer"
+              >
+                <span>🚀 Upgrade to ₹999 Growth Card</span>
+                <span>→</span>
+              </a>
+            </div>
+
+            <div className="grid sm:grid-cols-3 gap-4 pt-2">
+              <div className="p-4 rounded-xl bg-slate-950/60 border border-slate-800 space-y-1.5">
+                <div className="text-amber-400 font-bold text-xs flex items-center gap-1.5">
+                  <span>⛔</span>
+                  <span>Intercept 1–3★ Bad Reviews</span>
+                </div>
+                <p className="text-xs text-slate-400 leading-relaxed">
+                  Prevents unhappy customers from posting directly on Google Maps by giving them an instant private feedback form.
+                </p>
+              </div>
+
+              <div className="p-4 rounded-xl bg-slate-950/60 border border-slate-800 space-y-1.5">
+                <div className="text-emerald-400 font-bold text-xs flex items-center gap-1.5">
+                  <span>⭐</span>
+                  <span>Send 4–5★ Directly to Google</span>
+                </div>
+                <p className="text-xs text-slate-400 leading-relaxed">
+                  Happy customers are guided straight to your public Google Business profile to boost your 5-star rating.
+                </p>
+              </div>
+
+              <div className="p-4 rounded-xl bg-slate-950/60 border border-slate-800 space-y-1.5">
+                <div className="text-indigo-400 font-bold text-xs flex items-center gap-1.5">
+                  <span>📱</span>
+                  <span>Direct Customer Follow-up</span>
+                </div>
+                <p className="text-xs text-slate-400 leading-relaxed">
+                  Receive customer phone numbers and issues right in this inbox so your team can resolve complaints immediately.
+                </p>
               </div>
             </div>
           </div>
-
-          {feedbacks.length > 0 ? (
-            <div className="divide-y divide-slate-800/60">
-              {feedbacks.map((item) => (
-                <div key={item.id} className="py-4 flex flex-col md:flex-row md:items-start justify-between gap-4">
-                  <div className="space-y-2 flex-1">
-                    <div className="flex items-center gap-3">
-                      <div className="flex text-amber-400 text-sm">
-                        {'★'.repeat(item.rating)}{'☆'.repeat(5 - item.rating)}
-                      </div>
-                      <span className="text-xs font-bold text-slate-400">
-                        {item.rating} / 5 Stars
-                      </span>
-                      <span
-                        className={`px-2 py-0.5 rounded text-[10px] font-extrabold uppercase ${
-                          item.status === 'RESOLVED'
-                            ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30'
-                            : 'bg-red-500/20 text-red-400 border border-red-500/30'
-                        }`}
-                      >
-                        {item.status}
-                      </span>
-                      <span className="text-xs text-slate-500">
-                        {new Date(item.createdAt).toLocaleString([], {
-                          month: 'short',
-                          day: 'numeric',
-                          hour: '2-digit',
-                          minute: '2-digit',
-                        })}
-                      </span>
-                    </div>
-
-                    <div className="p-3 rounded-xl bg-slate-950/70 border border-slate-800/80 text-sm text-slate-200">
-                      "{item.feedback}"
-                    </div>
-
-                    <div className="flex flex-wrap items-center gap-4 text-xs text-slate-400">
-                      <div>
-                        Customer: <strong className="text-white">{item.customerName || 'Anonymous Customer'}</strong>
-                      </div>
-                      {item.customerPhone && (
-                        <div>
-                          Phone:{' '}
-                          <a
-                            href={`tel:${item.customerPhone}`}
-                            className="text-indigo-400 font-mono hover:underline"
-                          >
-                            📞 {item.customerPhone}
-                          </a>
-                        </div>
-                      )}
-                      {item.customerEmail && (
-                        <div>
-                          Email:{' '}
-                          <a
-                            href={`mailto:${item.customerEmail}`}
-                            className="text-indigo-400 font-mono hover:underline"
-                          >
-                            ✉️ {item.customerEmail}
-                          </a>
-                        </div>
-                      )}
-                    </div>
-                  </div>
-
-                  <div className="flex items-center gap-2 self-start md:self-center">
-                    {item.status === 'PENDING' ? (
-                      <button
-                        onClick={() => handleResolveFeedback(item.id)}
-                        className="px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold shadow-md shadow-emerald-600/20 transition-all flex items-center gap-1.5 cursor-pointer"
-                      >
-                        <span>✓</span>
-                        <span>Mark Resolved</span>
-                      </button>
-                    ) : (
-                      <span className="text-xs text-emerald-400 font-medium flex items-center gap-1">
-                        <span>✓</span> Resolved
-                      </span>
-                    )}
-                  </div>
-                </div>
-              ))}
-            </div>
-          ) : (
-            <div className="py-10 text-center space-y-2">
-              <div className="w-12 h-12 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 mx-auto flex items-center justify-center text-2xl">
-                🛡️
-              </div>
-              <h4 className="text-sm font-bold text-white">Your Public Rating is 100% Shielded</h4>
-              <p className="text-xs text-slate-400 max-w-md mx-auto">
-                No negative reviews have been intercepted yet. When a visitor gives 1–3 stars on your landing page, their feedback will appear here privately instead of going to Google Maps.
-              </p>
-            </div>
-          )}
-        </div>
+        )}
       </div>
     </>
   );

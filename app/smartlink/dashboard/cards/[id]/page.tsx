@@ -142,7 +142,7 @@ export default function CardDetailPage({ params }: { params: Promise<{ id: strin
               Test Live URL ↗
             </a>
             <a
-              href="https://wa.me/919999999999?text=Hello%20ThinkAndCode!%20I%20want%20to%20order%20additional%20SmartLink%20NFC%20Cards%20/%20Stands"
+              href="https://wa.me/917000485141?text=Hello%20ThinkAndCode!%20I%20want%20to%20order%20additional%20SmartLink%20NFC%20Cards%20/%20Stands"
               target="_blank"
               className="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold shadow-md shadow-indigo-600/30 transition-all flex items-center gap-1.5"
             >
@@ -175,7 +175,7 @@ export default function CardDetailPage({ params }: { params: Promise<{ id: strin
             <div>
               <h2 className="text-lg font-bold text-white mb-1">Dynamic Routing Configuration</h2>
               <p className="text-xs text-slate-400">
-                Choose what customers see when they scan the QR code or tap the NFC tag. You can switch destinations as often as you want—the physical card never needs to be reprinted or rewritten.
+                Choose what customers see when they scan the QR code or tap the NFC tag.
               </p>
             </div>
 
@@ -185,7 +185,7 @@ export default function CardDetailPage({ params }: { params: Promise<{ id: strin
                 <label className="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">
                   Select Redirect Mode
                 </label>
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid gap-3">
                   <button
                     type="button"
                     onClick={() => setMode('DIRECT')}
@@ -262,7 +262,7 @@ export default function CardDetailPage({ params }: { params: Promise<{ id: strin
                       </button>
                       <button
                         type="button"
-                        onClick={() => applyPreset('https://wa.me/919999999999?text=Hello%20SmartLink')}
+                        onClick={() => applyPreset('https://wa.me/917000485141?text=Hello%20SmartLink')}
                         className="px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-800 text-slate-300 hover:text-white hover:border-slate-700 cursor-pointer"
                       >
                         💬 WhatsApp Chat
@@ -310,14 +310,11 @@ export default function CardDetailPage({ params }: { params: Promise<{ id: strin
                 </div>
               )}
 
-              <div className="pt-4 border-t border-slate-800 flex items-center justify-between">
-                <div className="text-xs text-slate-400">
-                  Target updates in real time with zero cache delay.
-                </div>
+              <div className="pt-4 border-t border-slate-800">
                 <button
                   type="submit"
                   disabled={saving}
-                  className="px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-sm shadow-lg shadow-indigo-600/30 transition-all disabled:opacity-50 cursor-pointer"
+                  className="px-12 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-sm shadow-lg shadow-indigo-600/30 transition-all disabled:opacity-50 cursor-pointer"
                 >
                   {saving ? 'Updating...' : 'Save & Publish Destination'}
                 </button>
@@ -374,7 +371,7 @@ export default function CardDetailPage({ params }: { params: Promise<{ id: strin
               <strong>Only ₹299</strong> per additional stand — pre-printed, pre-programmed, and ready to deploy.
             </div>
             <a
-              href="https://wa.me/919999999999?text=Hello%20ThinkAndCode!%20I%20want%20to%20order%20additional%20smart%20stands%20for%20my%20business."
+              href="https://wa.me/917000485141?text=Hello%20ThinkAndCode!%20I%20want%20to%20order%20additional%20smart%20stands%20for%20my%20business."
               target="_blank"
               className="w-full py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-xs flex items-center justify-center gap-2 shadow-lg shadow-indigo-600/30 transition-all cursor-pointer"
             >

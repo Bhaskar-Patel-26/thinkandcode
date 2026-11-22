@@ -21,6 +21,7 @@ const Navbar = () => {
     const navLinks = [
         { name: "Home", href: "/" },
         { name: "Blog", href: "/blog" },
+        { name: "SmartLink", href: "/smartlink" },
         { name: "Quiz Hub", href: "/quiz" },
         { name: "About", href: "/about" },
         { name: "Contact", href: "/contact" },

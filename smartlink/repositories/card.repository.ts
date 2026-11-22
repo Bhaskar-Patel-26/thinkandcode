@@ -64,6 +64,9 @@ export async function listCardsByBusinessId(businessId: string) {
       landingPage: {
         select: { id: true, title: true, slug: true },
       },
+      business: {
+        select: { id: true, name: true, planTier: true },
+      },
       _count: {
         select: { scanEvents: true },
       },
