@@ -1,9 +1,11 @@
-import { NextResponse } from 'next/server';
+import { NextRequest, NextResponse } from 'next/server';
 import { getAllQuizzes, createQuiz } from '@/lib/quiz';
+import { getTeacherSession } from '@/lib/quiz-auth';
 
-export async function GET() {
+export async function GET(req: NextRequest) {
   try {
-    const quizzes = await getAllQuizzes();
+    const session = await getTeacherSession(req);
+    const quizzes = await getAllQuizzes(session?.teacherId);
     return NextResponse.json({ success: true, data: quizzes });
   } catch (error: any) {
     console.error('Error fetching quizzes:', error);
@@ -14,7 +16,7 @@ export async function GET() {
   }
 }
 
-export async function POST(req: Request) {
+export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
 
@@ -25,7 +27,8 @@ export async function POST(req: Request) {
       );
     }
 
-    const quiz = await createQuiz(body);
+    const session = await getTeacherSession(req);
+    const quiz = await createQuiz(body, session?.teacherId);
     return NextResponse.json({ success: true, data: quiz });
   } catch (error: any) {
     console.error('SERVER ERROR in POST /api/quiz:', error);

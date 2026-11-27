@@ -22,20 +22,45 @@ interface QuizItem {
 
 export default function TeacherDashboard() {
   const [quizzes, setQuizzes] = useState<QuizItem[]>([]);
+  const [teacher, setTeacher] = useState<{ id: string; name: string; email: string } | null>(null);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [copiedCode, setCopiedCode] = useState<string | null>(null);
   const router = useRouter();
 
   useEffect(() => {
-    const isAuthenticated =
-      document.cookie.includes('teacher_session=authenticated') ||
-      localStorage.getItem('teacher_session') === 'authenticated';
+    const hasCookie = document.cookie
+      .split('; ')
+      .some((c) => c.startsWith('teacher_session=') && (c.split('=')[1]?.length || 0) > 0);
+    const hasLocal = typeof window !== 'undefined' && Boolean(localStorage.getItem('teacher_session'));
+
+    const isAuthenticated = hasCookie || hasLocal;
 
     if (!isAuthenticated) {
       router.push('/quiz/teacher/login');
       return;
     }
+
+    // Try loading cached name from localStorage
+    if (typeof window !== 'undefined') {
+      const savedName = localStorage.getItem('teacher_name');
+      if (savedName) {
+        setTeacher({ id: '', name: savedName, email: '' });
+      }
+    }
+
+    // Fetch teacher profile
+    fetch('/api/quiz/teacher/me')
+      .then((res) => res.json())
+      .then((data) => {
+        if (data.success && data.teacher) {
+          setTeacher(data.teacher);
+          if (typeof window !== 'undefined' && data.teacher.name) {
+            localStorage.setItem('teacher_name', data.teacher.name);
+          }
+        }
+      })
+      .catch(() => {});
 
     fetchQuizzes();
   }, [router]);
@@ -44,6 +69,7 @@ export default function TeacherDashboard() {
     document.cookie = 'teacher_session=; Path=/; Expires=Thu, 01 Jan 1970 00:00:01 GMT;';
     if (typeof window !== 'undefined') {
       localStorage.removeItem('teacher_session');
+      localStorage.removeItem('teacher_name');
     }
     router.push('/quiz/teacher/login');
   };
@@ -122,8 +148,15 @@ export default function TeacherDashboard() {
               <Link href="/quiz" className="text-xs text-indigo-400 hover:underline">
                 ← Back to Quiz Portal
               </Link>
+              {teacher?.email && (
+                <span className="text-[11px] font-mono px-2 py-0.5 rounded-md bg-purple-500/10 text-purple-300 border border-purple-500/20">
+                  {teacher.email}
+                </span>
+              )}
             </div>
-            <h1 className="text-3xl font-bold text-white tracking-tight">Teacher Dashboard</h1>
+            <h1 className="text-3xl font-bold text-white tracking-tight">
+              {teacher?.name ? `Welcome, ${teacher.name}` : 'Teacher Dashboard'}
+            </h1>
             <p className="text-slate-400 text-sm">
               Manage your AI-generated quizzes, view class submissions, and share quiz codes.
             </p>

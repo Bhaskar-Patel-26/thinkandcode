@@ -119,6 +119,22 @@ export async function updateCardPhysicalStatus(id: string, status: PhysicalStatu
   });
 }
 
+export async function updateCardPlanTier(id: string, planTier: string) {
+  const card = await prisma.sLCard.update({
+    where: { id },
+    data: { planTier },
+  });
+
+  if (card.businessId && (planTier === 'TIER_499' || planTier === 'TIER_999')) {
+    await prisma.sLBusiness.update({
+      where: { id: card.businessId },
+      data: { planTier },
+    });
+  }
+
+  return card;
+}
+
 export async function updateCardDestination(
   id: string,
   data: {

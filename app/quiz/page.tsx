@@ -241,9 +241,15 @@ export default function QuizLandingPage() {
             </div>
 
             <div className="mt-8 pt-4 border-t border-slate-800/80 text-xs text-slate-500 flex items-center justify-between font-mono">
-              <Link href="/quiz/teacher" className="hover:text-purple-400 transition-colors flex items-center gap-1">
-                <span>📊 Open Teacher Dashboard</span>
-              </Link>
+              <div className="flex items-center gap-3">
+                <Link href="/quiz/teacher" className="hover:text-purple-400 transition-colors flex items-center gap-1">
+                  <span>📊 Teacher Portal</span>
+                </Link>
+                <span>•</span>
+                <Link href="/quiz/teacher/signup" className="text-purple-400 hover:text-purple-300 font-semibold transition-colors">
+                  <span>🎓 Sign Up</span>
+                </Link>
+              </div>
               <span>✓ Powered by Gemini 2.5 AI</span>
             </div>
           </div>

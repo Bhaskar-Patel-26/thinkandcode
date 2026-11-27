@@ -4,6 +4,7 @@ import {
   registerPhysicalCard,
   getAllInventoryCards,
   verifyCardPhysical,
+  changeCardPlanTier,
 } from '@/smartlink/services/card.service';
 import { registerCardSchema } from '@/smartlink/validators/card.schema';
 
@@ -59,18 +60,28 @@ export async function PATCH(req: NextRequest) {
   }
 
   const body = await req.json();
-  const { cardId, physicalStatus } = body;
+  const { cardId, physicalStatus, planTier } = body;
 
-  if (!cardId || !physicalStatus) {
-    return NextResponse.json({ success: false, error: 'cardId and physicalStatus required' }, { status: 400 });
+  if (!cardId || (!physicalStatus && !planTier)) {
+    return NextResponse.json(
+      { success: false, error: 'cardId and either physicalStatus or planTier required' },
+      { status: 400 }
+    );
   }
 
   try {
-    const card = await verifyCardPhysical(cardId, physicalStatus, session.userId);
+    let card;
+    if (physicalStatus) {
+      card = await verifyCardPhysical(cardId, physicalStatus, session.userId);
+    }
+    if (planTier) {
+      card = await changeCardPlanTier(cardId, planTier, session.userId);
+    }
+
     return NextResponse.json({
       success: true,
       card,
-      message: `Card status updated to ${physicalStatus}`,
+      message: `Card updated successfully`,
     });
   } catch (error: any) {
     return NextResponse.json({ success: false, error: error.message }, { status: 400 });

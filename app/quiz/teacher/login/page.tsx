@@ -32,7 +32,10 @@ export default function TeacherLoginPage() {
 
       // Store local session fallback
       if (typeof window !== 'undefined') {
-        localStorage.setItem('teacher_session', 'authenticated');
+        localStorage.setItem('teacher_session', data.token || 'authenticated');
+        if (data.user?.name) {
+          localStorage.setItem('teacher_name', data.user.name);
+        }
       }
 
       router.push('/quiz/teacher');
@@ -116,6 +119,13 @@ export default function TeacherLoginPage() {
             {loading ? 'Logging in...' : 'Login to Teacher Dashboard →'}
           </button>
         </form>
+
+        <div className="pt-2 text-center text-xs text-slate-400 border-t border-slate-800">
+          New Teacher?{' '}
+          <Link href="/quiz/teacher/signup" className="text-indigo-400 hover:underline font-semibold">
+            Create an account / Sign Up →
+          </Link>
+        </div>
       </div>
     </div>
   );

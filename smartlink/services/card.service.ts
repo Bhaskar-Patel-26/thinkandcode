@@ -5,6 +5,7 @@ import {
   createCard,
   updateCardDestination,
   updateCardPhysicalStatus,
+  updateCardPlanTier,
   assignCardToBusiness,
   unassignCard as unassignCardRepo,
   listCardsByBusinessId,
@@ -121,6 +122,18 @@ export async function verifyCardPhysical(cardId: string, status: PhysicalStatus,
     entityType: 'SmartLinkCard',
     entityId: cardId,
     metadataJson: { status },
+  });
+  return card;
+}
+
+export async function changeCardPlanTier(cardId: string, planTier: string, userId: string) {
+  const card = await updateCardPlanTier(cardId, planTier);
+  await createAuditLog({
+    userId,
+    action: 'CARD_PLAN_TIER_CHANGED',
+    entityType: 'SmartLinkCard',
+    entityId: cardId,
+    metadataJson: { planTier },
   });
   return card;
 }

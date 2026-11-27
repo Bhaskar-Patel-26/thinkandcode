@@ -18,6 +18,7 @@ export interface CreateQuizInput {
   difficulty?: string;
   timeLimitMinutes?: number;
   isPublished?: boolean;
+  teacherId?: string;
   questions: CreateQuizQuestionInput[];
 }
 
@@ -49,7 +50,7 @@ export function generateQuizCode(): string {
 /**
  * Create a new quiz with its questions in PostgreSQL via Prisma
  */
-export async function createQuiz(data: CreateQuizInput) {
+export async function createQuiz(data: CreateQuizInput, teacherId?: string) {
   let code = generateQuizCode();
   // Ensure code uniqueness
   let existing = await prisma.quiz.findUnique({ where: { code } });
@@ -57,6 +58,8 @@ export async function createQuiz(data: CreateQuizInput) {
     code = generateQuizCode();
     existing = await prisma.quiz.findUnique({ where: { code } });
   }
+
+  const assignedTeacherId = teacherId || data.teacherId || null;
 
   const quiz = await prisma.quiz.create({
     data: {
@@ -67,6 +70,7 @@ export async function createQuiz(data: CreateQuizInput) {
       difficulty: data.difficulty || 'Medium',
       timeLimitMinutes: data.timeLimitMinutes || 0,
       isPublished: data.isPublished ?? true,
+      teacherId: assignedTeacherId && assignedTeacherId !== 'admin' ? assignedTeacherId : null,
       questions: {
         create: data.questions.map((q, idx) => ({
           questionText: q.questionText,
@@ -92,8 +96,13 @@ export async function createQuiz(data: CreateQuizInput) {
 /**
  * Fetch all quizzes for Teacher Dashboard
  */
-export async function getAllQuizzes() {
+export async function getAllQuizzes(teacherId?: string) {
+  const whereClause = teacherId && teacherId !== 'admin'
+    ? { OR: [{ teacherId }, { teacherId: null }] }
+    : undefined;
+
   return await prisma.quiz.findMany({
+    where: whereClause,
     orderBy: { createdAt: 'desc' },
     include: {
       questions: true,

@@ -103,6 +103,24 @@ export default function AdminInventoryPage() {
     }
   };
 
+  const handleUpdatePlanTier = async (cardId: string, planTier: string) => {
+    try {
+      const res = await fetch('/api/smartlink/admin/inventory', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ cardId, planTier }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        throw new Error(data.error || 'Failed to update plan tier');
+      }
+      setNotification({ type: 'success', text: `Plan tier updated to ${planTier}` });
+      loadData();
+    } catch (err: any) {
+      setNotification({ type: 'error', text: err.message });
+    }
+  };
+
   const handleAssignSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!assigningCard || !selectedBusinessId) return;
@@ -220,10 +238,17 @@ export default function AdminInventoryPage() {
                   <td className="px-5 py-4 font-mono font-bold text-white text-sm">
                     {card.internalCode}
                   </td>
-                  <td className="px-5 py-4 space-y-1">
-                    <span className="inline-block px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-amber-500/20 text-amber-300 border border-amber-500/30">
-                      {card.planTier === 'TIER_999' ? '₹999 Growth' : card.planTier === 'TIER_499' ? '₹499 Pro' : '₹299 Retail'}
-                    </span>
+                  <td className="px-5 py-4 space-y-1.5">
+                    <select
+                      value={card.planTier === 'TIER_199' ? 'TIER_299' : (card.planTier || 'TIER_299')}
+                      onChange={(e) => handleUpdatePlanTier(card.id, e.target.value)}
+                      className="bg-slate-950 border border-amber-500/30 rounded-lg px-2 py-1 text-xs font-bold text-amber-300 focus:outline-none focus:ring-1 focus:ring-amber-500 cursor-pointer"
+                      title="Change Card Plan Tier"
+                    >
+                      <option value="TIER_299">₹299 Retail</option>
+                      <option value="TIER_499">₹499 Pro Multi-Link</option>
+                      <option value="TIER_999">₹999 Growth Shield</option>
+                    </select>
                     <div className="font-mono text-[11px] text-slate-300 flex items-center gap-1.5">
                       <span className="text-slate-500">PIN:</span>
                       <span className="bg-slate-950 px-1.5 py-0.5 rounded border border-slate-800 text-sky-400 font-bold select-all">

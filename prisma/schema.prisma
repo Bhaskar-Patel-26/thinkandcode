@@ -33,20 +33,37 @@ enum QuestionType {
   SHORT_ANSWER
 }
 
+model QuizTeacher {
+  id           String   @id @default(uuid())
+  name         String
+  email        String   @unique
+  passwordHash String
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  quizzes Quiz[]
+
+  @@index([email])
+}
+
 model Quiz {
-  id               String   @id @default(uuid())
-  code             String   @unique // Unique short code e.g. QZ-8821
+  id               String          @id @default(uuid())
+  code             String          @unique // Unique short code e.g. QZ-8821
   title            String
-  description      String?  @db.Text
+  description      String?         @db.Text
   subject          String?
-  difficulty       String?  @default("Medium") // Easy, Medium, Hard
-  timeLimitMinutes Int?     @default(0) // 0 means no time limit
-  isPublished      Boolean  @default(true)
-  createdAt        DateTime @default(now())
-  updatedAt        DateTime @updatedAt
+  difficulty       String?         @default("Medium") // Easy, Medium, Hard
+  timeLimitMinutes Int?            @default(0) // 0 means no time limit
+  isPublished      Boolean         @default(true)
+  createdAt        DateTime        @default(now())
+  updatedAt        DateTime        @updatedAt
+  teacherId        String?
+  teacher          QuizTeacher?    @relation(fields: [teacherId], references: [id], onDelete: SetNull)
 
   questions   Question[]
   submissions QuizSubmission[]
+
+  @@index([teacherId])
 }
 
 model Question {
