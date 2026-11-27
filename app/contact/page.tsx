@@ -1,10 +1,21 @@
 import CTA from "../components/CTA";
 import React from "react";
+import { Metadata } from "next";
 
-export const metadata = {
-  title: "Contact Us | Think And Code",
+export const metadata: Metadata = {
+  title: "Contact Us - Support & Inquiries | Think And Code",
   description:
-    "Get in touch with Think And Code for questions, feedback, content suggestions, or collaboration opportunities.",
+    "Get in touch with the Think And Code team for technical questions, platform support, business partnerships, or collaboration opportunities.",
+  alternates: {
+    canonical: "/contact",
+  },
+  openGraph: {
+    title: "Contact Think And Code",
+    description: "Get in touch with Think And Code for inquiries, support, and partnerships.",
+    url: "https://thinkandcode.in/contact",
+    siteName: "Think And Code",
+    type: "website",
+  },
 };
 
 export default function ContactPage() {

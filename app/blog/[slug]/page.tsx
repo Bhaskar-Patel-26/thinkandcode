@@ -1,12 +1,13 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Metadata } from "next";
 import prisma from "@/lib/prisma";
 
 interface Props {
   params: Promise<{ slug: string }>;
 }
 
-export async function generateMetadata({ params }: Props) {
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const post = await prisma.post.findUnique({
     where: { slug },
@@ -15,12 +16,45 @@ export async function generateMetadata({ params }: Props) {
   if (!post) {
     return {
       title: "Post Not Found | Think And Code",
+      robots: { index: false, follow: false },
     };
   }
 
+  const title = `${post.title} | Think And Code Blog`;
+  const description = post.excerpt || post.title;
+  const url = `https://thinkandcode.in/blog/${post.slug}`;
+  const imageUrl = "https://thinkandcode.in/logo_white.png";
+
   return {
-    title: `${post.title} | Think And Code Blog`,
-    description: post.excerpt || post.title,
+    title,
+    description,
+    alternates: {
+      canonical: `/blog/${post.slug}`,
+    },
+    openGraph: {
+      title,
+      description,
+      url,
+      siteName: "Think And Code",
+      type: "article",
+      publishedTime: post.publishedAt?.toISOString() || post.createdAt?.toISOString(),
+      modifiedTime: post.updatedAt?.toISOString(),
+      authors: ["Think And Code"],
+      images: [
+        {
+          url: imageUrl,
+          width: 1200,
+          height: 630,
+          alt: post.title,
+        },
+      ],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      images: [imageUrl],
+    },
   };
 }
 
@@ -47,8 +81,35 @@ export default async function BlogPostPage({ params }: Props) {
   const wordCount = post.contentHtml ? post.contentHtml.replace(/<[^>]+>/g, '').split(/\s+/).length : 0;
   const readTime = Math.max(1, Math.ceil(wordCount / 200));
 
+  const articleJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    headline: post.title,
+    description: post.excerpt || post.title,
+    datePublished: post.publishedAt?.toISOString() || post.createdAt.toISOString(),
+    dateModified: post.updatedAt.toISOString(),
+    url: `https://thinkandcode.in/blog/${post.slug}`,
+    image: "https://thinkandcode.in/logo_white.png",
+    author: {
+      "@type": "Person",
+      name: "Think And Code",
+    },
+    publisher: {
+      "@type": "Organization",
+      name: "Think And Code",
+      logo: {
+        "@type": "ImageObject",
+        url: "https://thinkandcode.in/logo_white.png",
+      },
+    },
+  };
+
   return (
     <main className="w-full font-sans bg-slate-950 text-white min-h-screen">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(articleJsonLd) }}
+      />
       {/* STICKY TOP NAV BAR */}
       <div className="sticky top-0 z-40 bg-slate-950/80 backdrop-blur-xl border-b border-slate-900 px-6 py-3.5">
         <div className="max-w-4xl mx-auto flex items-center justify-between">

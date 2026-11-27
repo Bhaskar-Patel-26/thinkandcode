@@ -1,10 +1,21 @@
 import CTA from "../components/CTA";
 import React from "react";
+import { Metadata } from "next";
 
-export const metadata = {
-  title: "About Think And Code",
+export const metadata: Metadata = {
+  title: "About Us - Mission & Vision | Think And Code",
   description:
-    "Learn more about Think And Code, our mission, and how we help developers master JavaScript, React, and frontend engineering.",
+    "Learn about Think And Code, our mission, and how we empower developers worldwide to master JavaScript, React, Next.js, and modern full-stack engineering.",
+  alternates: {
+    canonical: "/about",
+  },
+  openGraph: {
+    title: "About Think And Code",
+    description: "Empowering developers to think deeply and code masterfully.",
+    url: "https://thinkandcode.in/about",
+    siteName: "Think And Code",
+    type: "website",
+  },
 };
 
 export default function AboutPage() {

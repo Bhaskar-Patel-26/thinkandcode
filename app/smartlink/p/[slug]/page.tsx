@@ -1,10 +1,62 @@
 import React from 'react';
 import { notFound } from 'next/navigation';
+import { Metadata } from 'next';
 import { findPageBySlug } from '../../../../smartlink/repositories/page.repository';
 import ReviewShieldButton from './ReviewShieldButton';
 import Link from 'next/link';
 
 export const dynamic = 'force-dynamic';
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+  const { slug } = await params;
+  const page = await findPageBySlug(slug);
+
+  if (!page || !page.isPublished) {
+    return {
+      title: 'Business Page Not Found | ThinkAndCode SmartLink',
+      robots: { index: false, follow: false },
+    };
+  }
+
+  const title = `${page.title} - Official Links, Reviews & Contact | SmartLink`;
+  const description =
+    page.description ||
+    `Official digital profile for ${page.title}. Access Google reviews, contact details, WhatsApp, location, and services.`;
+
+  const imageUrl = page.profileImageUrl || page.coverImageUrl || page.logoUrl || 'https://thinkandcode.in/logo_white.png';
+
+  return {
+    title,
+    description,
+    alternates: {
+      canonical: `/smartlink/p/${slug}`,
+    },
+    openGraph: {
+      title,
+      description,
+      url: `https://thinkandcode.in/smartlink/p/${slug}`,
+      siteName: page.title,
+      images: [
+        {
+          url: imageUrl,
+          width: 800,
+          height: 600,
+          alt: page.title,
+        },
+      ],
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title,
+      description,
+      images: [imageUrl],
+    },
+  };
+}
 
 function formatUrl(rawUrl?: string | null): string {
   if (!rawUrl || typeof rawUrl !== 'string') return '#';

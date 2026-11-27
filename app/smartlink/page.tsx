@@ -1,9 +1,35 @@
 import Link from 'next/link';
+import { Metadata } from 'next';
 
-export const metadata = {
-  title: 'ThinkAndCode SmartLink - Dynamic QR & NFC Physical Business Cards & Stands',
+export const metadata: Metadata = {
+  title: 'SmartLink - Dynamic NFC Cards & QR Review Stands for Businesses | Think And Code',
   description:
-    'Power your physical business with dynamic NFC cards and QR stands. Change destinations anytime without reprinting.',
+    'Power your physical storefront with dynamic NFC Google review cards, smart stands, and all-in-one digital business profiles. Update destinations anytime without reprinting.',
+  alternates: {
+    canonical: '/smartlink',
+  },
+  openGraph: {
+    title: 'SmartLink - Dynamic NFC Cards & QR Review Stands for Businesses',
+    description:
+      'Boost Google 5-star reviews, tap-to-review NFC cards, digital menus, and business landing pages with ThinkAndCode SmartLink.',
+    url: 'https://thinkandcode.in/smartlink',
+    siteName: 'ThinkAndCode SmartLink',
+    type: 'website',
+    images: [
+      {
+        url: '/logo_white.png',
+        width: 1200,
+        height: 630,
+        alt: 'ThinkAndCode SmartLink',
+      },
+    ],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'SmartLink - Dynamic NFC Cards & QR Stands',
+    description: 'Grow your business with dynamic NFC review cards and instant landing pages.',
+    images: ['/logo_white.png'],
+  },
 };
 
 export default function SmartLinkLandingPage() {
