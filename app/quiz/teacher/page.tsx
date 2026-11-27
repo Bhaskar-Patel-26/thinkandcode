@@ -165,7 +165,13 @@ export default function TeacherDashboard() {
               Manage your AI-generated quizzes, view class submissions, and share quiz codes.
             </p>
           </div>
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-3">
+            <Link
+              href="/quiz/teacher/create?mode=bulk"
+              className="bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm font-semibold px-4 py-3 rounded-xl border border-slate-700 flex items-center gap-2 transition-all shadow-md cursor-pointer"
+            >
+              <span>📋 Quick Text Import</span>
+            </Link>
             <Link
               href="/quiz/teacher/create"
               className="bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white text-sm font-semibold px-5 py-3 rounded-xl shadow-lg shadow-indigo-600/25 flex items-center gap-2 transition-all"

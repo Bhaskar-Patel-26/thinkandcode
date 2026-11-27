@@ -14,6 +14,161 @@ interface QuestionDraft {
   points: number;
 }
 
+const SAMPLE_BULK_QUIZ = `1. Which organelle is known as the powerhouse of the cell?
+A) Nucleus
+B) Mitochondria *
+C) Ribosome
+D) Endoplasmic Reticulum
+
+2. Which gas do green plants absorb during photosynthesis?
+A. Oxygen
+B. Carbon Dioxide
+C. Nitrogen
+D. Hydrogen
+ANSWER: B
+
+3. Water boils at 100 degrees Celsius at sea level.
+A) True *
+B) False
+
+4. Which is the largest ocean on Earth?
+A) Atlantic Ocean
+B) Indian Ocean
+C) Pacific Ocean *
+D) Arctic Ocean`;
+
+function parseBulkQuizText(rawText: string): {
+  questions: QuestionDraft[];
+  errors: string[];
+  warnings: string[];
+} {
+  const errors: string[] = [];
+  const warnings: string[] = [];
+  const questions: QuestionDraft[] = [];
+
+  const normalized = rawText.replace(/\r\n/g, '\n').replace(/\r/g, '\n');
+  const lines = normalized.split('\n');
+
+  interface RawBlock {
+    questionText: string;
+    options: { key: string; text: string; isCorrect: boolean }[];
+    answerKeyOrText?: string;
+  }
+
+  const blocks: RawBlock[] = [];
+  let currentBlock: RawBlock | null = null;
+
+  const isQuestionStart = (line: string): boolean => {
+    return /^(?:(?:Q|Question)\s*\d+[:.]?|\d+[\).])\s+/i.test(line.trim());
+  };
+
+  const isOptionLine = (line: string): boolean => {
+    return /^(\([A-Fa-f]\)|[A-Fa-f][\).])\s+/.test(line.trim());
+  };
+
+  const isAnswerLine = (line: string): boolean => {
+    return /^(?:ans(?:wer)?|correct(?:\s*ans(?:wer)?)?)\s*[:=\-]\s*/i.test(line.trim());
+  };
+
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i].trim();
+    if (!line) continue;
+
+    if (isAnswerLine(line)) {
+      if (currentBlock) {
+        const ansMatch = line.match(/^(?:ans(?:wer)?|correct(?:\s*ans(?:wer)?)?)\s*[:=\-]\s*(.*)$/i);
+        if (ansMatch && ansMatch[1]) {
+          currentBlock.answerKeyOrText = ansMatch[1].trim();
+        }
+      }
+      continue;
+    }
+
+    if (isOptionLine(line)) {
+      if (!currentBlock) {
+        currentBlock = { questionText: `Question ${blocks.length + 1}`, options: [] };
+        blocks.push(currentBlock);
+      }
+      const match = line.match(/^(\([A-Fa-f]\)|[A-Fa-f][\).])\s+(.*)$/);
+      if (match) {
+        const optKey = match[1].replace(/[\(\)\.]/g, '').toUpperCase();
+        let optText = match[2].trim();
+        let isCorrect = false;
+
+        if (optText.endsWith('*')) {
+          isCorrect = true;
+          optText = optText.slice(0, -1).trim();
+        } else if (optText.startsWith('*')) {
+          isCorrect = true;
+          optText = optText.slice(1).trim();
+        }
+
+        currentBlock.options.push({ key: optKey, text: optText, isCorrect });
+      }
+      continue;
+    }
+
+    if (isQuestionStart(line) || !currentBlock || currentBlock.options.length > 0) {
+      const cleanQText = line.replace(/^(?:(?:Q|Question)\s*\d+[:.]?|\d+[\).])\s+/i, '').trim();
+      currentBlock = {
+        questionText: cleanQText || line,
+        options: []
+      };
+      blocks.push(currentBlock);
+    } else {
+      currentBlock.questionText += ' ' + line;
+    }
+  }
+
+  for (let idx = 0; idx < blocks.length; idx++) {
+    const b = blocks[idx];
+    if (!b.questionText) continue;
+
+    if (b.options.length < 2) {
+      warnings.push(`Question ${idx + 1} ("${b.questionText.slice(0, 30)}...") has fewer than 2 options.`);
+      continue;
+    }
+
+    const isTrueFalse =
+      b.options.length === 2 &&
+      b.options.some((o) => /^(true|t)$/i.test(o.text)) &&
+      b.options.some((o) => /^(false|f)$/i.test(o.text));
+
+    let finalCorrectAnswer = '';
+
+    const starred = b.options.find((o) => o.isCorrect);
+    if (starred) {
+      finalCorrectAnswer = starred.text;
+    } else if (b.answerKeyOrText) {
+      const keyMatch = b.options.find((o) => o.key.toUpperCase() === b.answerKeyOrText?.toUpperCase());
+      if (keyMatch) {
+        finalCorrectAnswer = keyMatch.text;
+      } else {
+        const textMatch = b.options.find((o) => o.text.toLowerCase() === b.answerKeyOrText?.toLowerCase());
+        if (textMatch) {
+          finalCorrectAnswer = textMatch.text;
+        }
+      }
+    }
+
+    if (!finalCorrectAnswer) {
+      finalCorrectAnswer = b.options[0].text;
+      warnings.push(`Question ${idx + 1}: No correct answer specified. Defaulted to "${finalCorrectAnswer}".`);
+    }
+
+    questions.push({
+      questionText: b.questionText,
+      type: isTrueFalse ? 'TRUE_FALSE' : 'MCQ',
+      options: b.options.map((o) => o.text),
+      correctAnswer: finalCorrectAnswer,
+      explanation: '',
+      points: 1
+    });
+  }
+
+  return { questions, errors, warnings };
+}
+
 export default function CreateQuizPage() {
   const router = useRouter();
 
@@ -37,11 +192,21 @@ export default function CreateQuizPage() {
         setTopic(initialTopic);
         setTitle(`${initialTopic} Quiz`);
       }
+      const initialMode = params.get('mode');
+      if (initialMode === 'bulk') {
+        setActiveTab('BULK');
+      } else if (initialMode === 'manual') {
+        setActiveTab('MANUAL');
+      }
     }
   }, [router]);
 
-  // Mode Selection
-  const [activeTab, setActiveTab] = useState<'AI' | 'MANUAL'>('AI');
+  // Mode Selection: AI Generator, Bulk Text/File Import, or Manual Builder
+  const [activeTab, setActiveTab] = useState<'AI' | 'BULK' | 'MANUAL'>('AI');
+
+  // Bulk Import State
+  const [bulkText, setBulkText] = useState('');
+  const [bulkStatus, setBulkStatus] = useState<{ message: string; type: 'success' | 'error' | 'warning' } | null>(null);
 
   // AI Generator Form State
   const [topic, setTopic] = useState('');
@@ -65,11 +230,80 @@ export default function CreateQuizPage() {
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState('');
 
-  const handleSwitchTab = (tab: 'AI' | 'MANUAL') => {
+  const handleSwitchTab = (tab: 'AI' | 'BULK' | 'MANUAL') => {
     setActiveTab(tab);
     if (tab === 'MANUAL' && questions.length === 0) {
       handleAddManualQuestion();
     }
+  };
+
+  const handleLoadSample = () => {
+    setBulkText(SAMPLE_BULK_QUIZ);
+    if (!title) setTitle('General Science Assessment');
+    if (!subject) setSubject('Science');
+    setBulkStatus({
+      message: 'Sample questions loaded! Click "⚡ Parse & Import Questions" to preview them below.',
+      type: 'success'
+    });
+  };
+
+  const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = (event) => {
+      const content = event.target?.result as string;
+      if (content) {
+        setBulkText(content);
+        const { questions: parsedQ } = parseBulkQuizText(content);
+        if (parsedQ.length > 0) {
+          setQuestions((prev) => [...prev, ...parsedQ]);
+          if (!title) {
+            const cleanName = file.name.replace(/\.[^/.]+$/, '').replace(/[-_]/g, ' ');
+            setTitle(`${cleanName} Quiz`);
+          }
+          setBulkStatus({
+            message: `🎉 Successfully read "${file.name}" and imported ${parsedQ.length} questions into the quiz!`,
+            type: 'success'
+          });
+        } else {
+          setBulkStatus({
+            message: `File loaded, but no valid questions were detected. Please check that options start with A), B), C) or A., B., C.`,
+            type: 'warning'
+          });
+        }
+      }
+    };
+    reader.readAsText(file);
+    e.target.value = '';
+  };
+
+  const handleParseBulk = () => {
+    setBulkStatus(null);
+    if (!bulkText.trim()) {
+      setBulkStatus({ message: 'Please paste your questions or click "Load Sample Questions" first.', type: 'error' });
+      return;
+    }
+
+    const { questions: parsedQ, warnings } = parseBulkQuizText(bulkText);
+    if (parsedQ.length === 0) {
+      setBulkStatus({
+        message: 'No valid questions could be detected. Please ensure questions have choices starting with A), B), C) or A., B., C.',
+        type: 'error'
+      });
+      return;
+    }
+
+    setQuestions((prev) => [...prev, ...parsedQ]);
+    let successMsg = `🎉 Successfully imported ${parsedQ.length} questions! Review and edit them below in the Questions List.`;
+    if (warnings.length > 0) {
+      successMsg += ` (Notice: ${warnings[0]})`;
+    }
+    setBulkStatus({
+      message: successMsg,
+      type: 'success'
+    });
   };
 
   // Handle AI Quiz Generation
@@ -328,18 +562,26 @@ export default function CreateQuizPage() {
             <h1 className="text-3xl font-bold text-white tracking-tight">Create New Quiz</h1>
           </div>
 
-          <div className="flex bg-slate-950 p-1.5 rounded-2xl border border-slate-800 text-xs font-semibold">
+          <div className="flex bg-slate-950 p-1.5 rounded-2xl border border-slate-800 text-xs font-semibold gap-1">
             <button
               onClick={() => handleSwitchTab('AI')}
-              className={`px-4 py-2 rounded-xl transition-all cursor-pointer ${
+              className={`px-3.5 py-2 rounded-xl transition-all cursor-pointer ${
                 activeTab === 'AI' ? 'bg-indigo-600 text-white shadow-md' : 'text-slate-400 hover:text-white'
               }`}
             >
               ✨ AI Generator
             </button>
             <button
+              onClick={() => handleSwitchTab('BULK')}
+              className={`px-3.5 py-2 rounded-xl transition-all cursor-pointer ${
+                activeTab === 'BULK' ? 'bg-indigo-600 text-white shadow-md' : 'text-slate-400 hover:text-white'
+              }`}
+            >
+              📋 Bulk Text Import
+            </button>
+            <button
               onClick={() => handleSwitchTab('MANUAL')}
-              className={`px-4 py-2 rounded-xl transition-all cursor-pointer ${
+              className={`px-3.5 py-2 rounded-xl transition-all cursor-pointer ${
                 activeTab === 'MANUAL' ? 'bg-indigo-600 text-white shadow-md' : 'text-slate-400 hover:text-white'
               }`}
             >
@@ -347,6 +589,140 @@ export default function CreateQuizPage() {
             </button>
           </div>
         </div>
+
+        {/* Bulk Text & File Import View */}
+        {activeTab === 'BULK' && (
+          <div className="bg-gradient-to-b from-blue-950/40 via-slate-900 to-slate-900/80 border border-blue-500/20 rounded-3xl p-6 sm:p-8 shadow-2xl space-y-6">
+            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+              <div>
+                <h2 className="text-xl font-bold text-white flex items-center gap-2">
+                  <span>📋 Bulk Question Text & File Import</span>
+                  <span className="text-xs bg-blue-500/20 text-blue-300 border border-blue-500/30 px-2 py-0.5 rounded-full font-mono">
+                    Instant (0s) • Pure Code (No AI)
+                  </span>
+                </h2>
+                <p className="text-slate-400 text-xs mt-1">
+                  Paste questions from Word, Notepad, or upload a .txt file. Questions are parsed in pure code right in your browser.
+                </p>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2">
+                <label className="bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold px-3.5 py-2 rounded-xl border border-slate-700 flex items-center gap-1.5 transition-all cursor-pointer shadow-sm">
+                  <span>📁 Upload .txt File</span>
+                  <input
+                    type="file"
+                    accept=".txt,.csv"
+                    onChange={handleFileUpload}
+                    className="hidden"
+                  />
+                </label>
+                <button
+                  type="button"
+                  onClick={handleLoadSample}
+                  className="bg-indigo-600/30 hover:bg-indigo-600/40 text-indigo-300 text-xs font-semibold px-3.5 py-2 rounded-xl border border-indigo-500/30 flex items-center gap-1.5 transition-all cursor-pointer"
+                >
+                  <span>💡 Load Example</span>
+                </button>
+                {bulkText && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setBulkText('');
+                      setBulkStatus(null);
+                    }}
+                    className="bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-slate-200 text-xs font-semibold px-2.5 py-2 rounded-xl border border-slate-700 transition-all cursor-pointer"
+                    title="Clear text"
+                  >
+                    Clear
+                  </button>
+                )}
+              </div>
+            </div>
+
+            {/* Quick Format Help Boxes */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="bg-slate-950/70 border border-slate-800/80 rounded-2xl p-4 text-xs space-y-1.5">
+                <span className="font-semibold text-emerald-400 flex items-center gap-1">
+                  <span>⭐ Format 1: Asterisk (*) on correct option</span>
+                </span>
+                <p className="text-slate-400 text-[11px]">
+                  Place an asterisk <code className="text-amber-300 font-mono">*</code> next to the correct choice:
+                </p>
+                <pre className="bg-slate-900/90 text-slate-300 p-2.5 rounded-lg font-mono text-[11px] overflow-x-auto border border-slate-800">
+{`1. What is the capital of France?
+A) Berlin
+B) Madrid
+C) Paris *
+D) Rome`}
+                </pre>
+              </div>
+
+              <div className="bg-slate-950/70 border border-slate-800/80 rounded-2xl p-4 text-xs space-y-1.5">
+                <span className="font-semibold text-indigo-400 flex items-center gap-1">
+                  <span>🏷️ Format 2: "ANSWER: [Option]" at the end</span>
+                </span>
+                <p className="text-slate-400 text-[11px]">
+                  Standard Aiken format with <code className="text-indigo-300 font-mono">ANSWER: X</code> line:
+                </p>
+                <pre className="bg-slate-900/90 text-slate-300 p-2.5 rounded-lg font-mono text-[11px] overflow-x-auto border border-slate-800">
+{`2. Which gas do plants absorb?
+A. Oxygen
+B. Carbon Dioxide
+C. Nitrogen
+ANSWER: B`}
+                </pre>
+              </div>
+            </div>
+
+            {/* Textarea */}
+            <div>
+              <div className="flex justify-between items-center mb-2">
+                <label htmlFor="bulkTextarea" className="block text-xs font-semibold text-slate-300 uppercase tracking-wider">
+                  Paste Questions & Options Below
+                </label>
+                <span className="text-[11px] text-slate-500 font-mono">
+                  {bulkText ? `${bulkText.split('\n').length} lines` : 'Empty'}
+                </span>
+              </div>
+              <textarea
+                id="bulkTextarea"
+                rows={9}
+                placeholder={`1. Enter question text here...\nA) Option 1\nB) Option 2 *\nC) Option 3\nD) Option 4\n\n2. True or False question...\nA. True *\nB. False`}
+                value={bulkText}
+                onChange={(e) => setBulkText(e.target.value)}
+                className="w-full bg-slate-950 border border-slate-700 text-slate-100 text-xs font-mono p-4 rounded-xl outline-none focus:border-indigo-500 leading-relaxed shadow-inner"
+              />
+            </div>
+
+            {/* Status Feedback Banner */}
+            {bulkStatus && (
+              <div
+                className={`p-3.5 rounded-xl border text-xs font-medium flex items-center gap-2 ${
+                  bulkStatus.type === 'success'
+                    ? 'bg-emerald-950/40 text-emerald-300 border-emerald-500/30'
+                    : bulkStatus.type === 'warning'
+                    ? 'bg-amber-950/40 text-amber-300 border-amber-500/30'
+                    : 'bg-rose-950/40 text-rose-300 border-rose-500/30'
+                }`}
+              >
+                <span>{bulkStatus.message}</span>
+              </div>
+            )}
+
+            <div className="flex flex-col sm:flex-row items-center gap-3">
+              <button
+                type="button"
+                onClick={handleParseBulk}
+                className="w-full sm:w-auto bg-gradient-to-r from-blue-600 via-indigo-600 to-violet-600 hover:from-blue-500 hover:to-violet-500 text-white font-bold px-6 py-3.5 rounded-xl shadow-lg shadow-indigo-600/30 flex items-center justify-center gap-2 text-sm transition-all cursor-pointer"
+              >
+                <span>⚡ Parse & Import Questions</span>
+              </button>
+              <span className="text-xs text-slate-500">
+                Parsed questions will appear below in the Questions List for preview & editing.
+              </span>
+            </div>
+          </div>
+        )}
 
         {/* Manual Builder Info Card */}
         {activeTab === 'MANUAL' && (
