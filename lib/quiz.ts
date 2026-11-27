@@ -72,15 +72,24 @@ export async function createQuiz(data: CreateQuizInput, teacherId?: string) {
       isPublished: data.isPublished ?? true,
       teacherId: assignedTeacherId && assignedTeacherId !== 'admin' ? assignedTeacherId : null,
       questions: {
-        create: data.questions.map((q, idx) => ({
-          questionText: q.questionText,
-          type: q.type as QuestionType,
-          options: q.options || [],
-          correctAnswer: q.correctAnswer,
-          explanation: q.explanation || '',
-          points: q.points || 1,
-          order: q.order ?? idx
-        }))
+        create: data.questions.map((q, idx) => {
+          const typeStr = (q.type || 'MCQ').toUpperCase();
+          const type: QuestionType = typeStr === 'TRUE_FALSE' ? 'TRUE_FALSE' : 'MCQ';
+          const options = Array.isArray(q.options) && q.options.length > 0
+            ? q.options
+            : (type === 'TRUE_FALSE' ? ['True', 'False'] : ['Option A', 'Option B', 'Option C', 'Option D']);
+          const correctAnswer = q.correctAnswer || options[0] || 'Option A';
+
+          return {
+            questionText: q.questionText || `Question ${idx + 1}`,
+            type,
+            options,
+            correctAnswer,
+            explanation: q.explanation || '',
+            points: typeof q.points === 'number' ? q.points : 1,
+            order: q.order ?? idx
+          };
+        })
       }
     },
     include: {
@@ -268,15 +277,24 @@ export async function updateQuiz(id: string, data: CreateQuizInput) {
         timeLimitMinutes: data.timeLimitMinutes || 0,
         isPublished: data.isPublished ?? true,
         questions: {
-          create: data.questions.map((q, idx) => ({
-            questionText: q.questionText,
-            type: q.type as QuestionType,
-            options: q.options || [],
-            correctAnswer: q.correctAnswer,
-            explanation: q.explanation || '',
-            points: q.points || 1,
-            order: q.order ?? idx
-          }))
+          create: data.questions.map((q, idx) => {
+            const typeStr = (q.type || 'MCQ').toUpperCase();
+            const type: QuestionType = typeStr === 'TRUE_FALSE' ? 'TRUE_FALSE' : 'MCQ';
+            const options = Array.isArray(q.options) && q.options.length > 0
+              ? q.options
+              : (type === 'TRUE_FALSE' ? ['True', 'False'] : ['Option A', 'Option B', 'Option C', 'Option D']);
+            const correctAnswer = q.correctAnswer || options[0] || 'Option A';
+
+            return {
+              questionText: q.questionText || `Question ${idx + 1}`,
+              type,
+              options,
+              correctAnswer,
+              explanation: q.explanation || '',
+              points: typeof q.points === 'number' ? q.points : 1,
+              order: q.order ?? idx
+            };
+          })
         }
       },
       include: {

@@ -88,9 +88,18 @@ export function verifyTeacherToken(token: string): TeacherSessionData | null {
 export async function getTeacherSession(req?: NextRequest | Request): Promise<TeacherSessionData | null> {
   let token: string | undefined;
 
-  if (req && 'cookies' in req && typeof (req as NextRequest).cookies?.get === 'function') {
+  // 1. Check Authorization: Bearer <token> header
+  if (req && 'headers' in req) {
+    const authHeader = req.headers.get('authorization');
+    if (authHeader && authHeader.toLowerCase().startsWith('bearer ')) {
+      token = authHeader.substring(7).trim();
+    }
+  }
+
+  // 2. Check NextRequest cookies
+  if (!token && req && 'cookies' in req && typeof (req as NextRequest).cookies?.get === 'function') {
     token = (req as NextRequest).cookies.get(TEACHER_COOKIE_NAME)?.value;
-  } else if (req && 'headers' in req) {
+  } else if (!token && req && 'headers' in req) {
     const cookieHeader = req.headers.get('cookie') || '';
     const match = cookieHeader.match(new RegExp(`(?:^|; )${TEACHER_COOKIE_NAME}=([^;]*)`));
     if (match) {

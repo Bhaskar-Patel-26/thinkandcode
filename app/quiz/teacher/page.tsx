@@ -49,8 +49,11 @@ export default function TeacherDashboard() {
       }
     }
 
+    const localToken = typeof window !== 'undefined' ? localStorage.getItem('teacher_session') : null;
+    const authHeaders: Record<string, string> = localToken ? { Authorization: `Bearer ${localToken}` } : {};
+
     // Fetch teacher profile
-    fetch('/api/quiz/teacher/me')
+    fetch('/api/quiz/teacher/me', { headers: authHeaders })
       .then((res) => res.json())
       .then((data) => {
         if (data.success && data.teacher) {
@@ -62,7 +65,7 @@ export default function TeacherDashboard() {
       })
       .catch(() => {});
 
-    fetchQuizzes();
+    fetchQuizzes(authHeaders);
   }, [router]);
 
   const handleLogout = () => {
@@ -71,13 +74,14 @@ export default function TeacherDashboard() {
       localStorage.removeItem('teacher_session');
       localStorage.removeItem('teacher_name');
     }
-    router.push('/quiz/teacher/login');
+    window.location.href = '/quiz/teacher/login';
   };
 
-
-  const fetchQuizzes = async () => {
+  const fetchQuizzes = async (headers?: Record<string, string>) => {
     try {
-      const res = await fetch('/api/quiz');
+      const localToken = typeof window !== 'undefined' ? localStorage.getItem('teacher_session') : null;
+      const finalHeaders = headers || (localToken ? { Authorization: `Bearer ${localToken}` } : {});
+      const res = await fetch('/api/quiz', { headers: finalHeaders });
       const data = await res.json();
       if (data.success) {
         setQuizzes(data.data);

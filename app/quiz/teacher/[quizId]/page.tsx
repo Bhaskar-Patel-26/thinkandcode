@@ -57,12 +57,15 @@ export default function TeacherQuizDetailPage({
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
-    const isAuthenticated =
-      document.cookie.includes('teacher_session=authenticated') ||
-      localStorage.getItem('teacher_session') === 'authenticated';
+    const hasCookie = document.cookie
+      .split('; ')
+      .some((c) => c.startsWith('teacher_session=') && (c.split('=')[1]?.length || 0) > 0);
+    const hasLocal = typeof window !== 'undefined' && Boolean(localStorage.getItem('teacher_session'));
+
+    const isAuthenticated = hasCookie || hasLocal;
 
     if (!isAuthenticated) {
-      router.push('/quiz/teacher/login');
+      window.location.href = '/quiz/teacher/login';
       return;
     }
 
@@ -72,7 +75,9 @@ export default function TeacherQuizDetailPage({
 
   const fetchQuiz = async () => {
     try {
-      const res = await fetch(`/api/quiz/${quizId}`);
+      const localToken = typeof window !== 'undefined' ? localStorage.getItem('teacher_session') : null;
+      const headers: Record<string, string> = localToken ? { Authorization: `Bearer ${localToken}` } : {};
+      const res = await fetch(`/api/quiz/${quizId}`, { headers });
       const data = await res.json();
       if (data.success) {
         setQuiz(data.data);

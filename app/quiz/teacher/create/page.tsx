@@ -18,12 +18,16 @@ export default function CreateQuizPage() {
   const router = useRouter();
 
   React.useEffect(() => {
-    const isAuthenticated =
-      document.cookie.includes('teacher_session=authenticated') ||
-      localStorage.getItem('teacher_session') === 'authenticated';
+    const hasCookie = document.cookie
+      .split('; ')
+      .some((c) => c.startsWith('teacher_session=') && (c.split('=')[1]?.length || 0) > 0);
+    const hasLocal = typeof window !== 'undefined' && Boolean(localStorage.getItem('teacher_session'));
+
+    const isAuthenticated = hasCookie || hasLocal;
 
     if (!isAuthenticated) {
-      router.push('/quiz/teacher/login');
+      window.location.href = '/quiz/teacher/login';
+      return;
     }
 
     if (typeof window !== 'undefined') {
@@ -49,7 +53,6 @@ export default function CreateQuizPage() {
   const [generating, setGenerating] = useState(false);
   const [aiError, setAiError] = useState('');
 
-
   // General Quiz Settings
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
@@ -61,6 +64,13 @@ export default function CreateQuizPage() {
   const [questions, setQuestions] = useState<QuestionDraft[]>([]);
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState('');
+
+  const handleSwitchTab = (tab: 'AI' | 'MANUAL') => {
+    setActiveTab(tab);
+    if (tab === 'MANUAL' && questions.length === 0) {
+      handleAddManualQuestion();
+    }
+  };
 
   // Handle AI Quiz Generation
   const handleGenerateAI = async (e: React.FormEvent) => {
@@ -117,20 +127,42 @@ export default function CreateQuizPage() {
     }
   };
 
-
   // Add Manual Question
   const handleAddManualQuestion = () => {
-    setQuestions([
-      ...questions,
+    setQuestions((prev) => [
+      ...prev,
       {
-        questionText: 'New Question Text',
+        questionText: '',
         type: 'MCQ',
         options: ['Option A', 'Option B', 'Option C', 'Option D'],
         correctAnswer: 'Option A',
-        explanation: 'Brief explanation of correct choice.',
+        explanation: '',
         points: 1
       }
     ]);
+  };
+
+  // Switch question type (MCQ <-> TRUE_FALSE)
+  const changeQuestionType = (idx: number, newType: 'MCQ' | 'TRUE_FALSE') => {
+    setQuestions((prev) => {
+      const updated = [...prev];
+      if (newType === 'TRUE_FALSE') {
+        updated[idx] = {
+          ...updated[idx],
+          type: 'TRUE_FALSE',
+          options: ['True', 'False'],
+          correctAnswer: 'True'
+        };
+      } else {
+        updated[idx] = {
+          ...updated[idx],
+          type: 'MCQ',
+          options: ['Option A', 'Option B', 'Option C', 'Option D'],
+          correctAnswer: 'Option A'
+        };
+      }
+      return updated;
+    });
   };
 
   // Update specific question field
@@ -140,13 +172,55 @@ export default function CreateQuizPage() {
     setQuestions(updated);
   };
 
-  // Update option string for an MCQ question
+  // Update option string for an MCQ question and keep correctAnswer synchronized
   const updateOption = (qIdx: number, optIdx: number, val: string) => {
-    const updated = [...questions];
-    const opts = [...updated[qIdx].options];
-    opts[optIdx] = val;
-    updated[qIdx].options = opts;
-    setQuestions(updated);
+    setQuestions((prev) => {
+      const updated = [...prev];
+      const targetQ = { ...updated[qIdx] };
+      const oldVal = targetQ.options[optIdx];
+      const opts = [...targetQ.options];
+      opts[optIdx] = val;
+      targetQ.options = opts;
+
+      // Keep correctAnswer in sync if user edited the currently selected correct option
+      if (targetQ.correctAnswer === oldVal || !opts.includes(targetQ.correctAnswer)) {
+        if (targetQ.correctAnswer === oldVal) {
+          targetQ.correctAnswer = val;
+        }
+      }
+      updated[qIdx] = targetQ;
+      return updated;
+    });
+  };
+
+  const addOption = (qIdx: number) => {
+    setQuestions((prev) => {
+      const updated = [...prev];
+      const targetQ = { ...updated[qIdx] };
+      if (targetQ.options.length < 6) {
+        const nextChar = String.fromCharCode(65 + targetQ.options.length);
+        targetQ.options = [...targetQ.options, `Option ${nextChar}`];
+        updated[qIdx] = targetQ;
+      }
+      return updated;
+    });
+  };
+
+  const removeOption = (qIdx: number, optIdx: number) => {
+    setQuestions((prev) => {
+      const updated = [...prev];
+      const targetQ = { ...updated[qIdx] };
+      if (targetQ.options.length > 2) {
+        const removedVal = targetQ.options[optIdx];
+        const newOpts = targetQ.options.filter((_, i) => i !== optIdx);
+        targetQ.options = newOpts;
+        if (targetQ.correctAnswer === removedVal || !newOpts.includes(targetQ.correctAnswer)) {
+          targetQ.correctAnswer = newOpts[0];
+        }
+        updated[qIdx] = targetQ;
+      }
+      return updated;
+    });
   };
 
   // Remove Question
@@ -156,30 +230,74 @@ export default function CreateQuizPage() {
 
   // Save Quiz to Database
   const handleSaveQuiz = async () => {
+    setSaveError('');
+
     if (!title.trim()) {
       setSaveError('Quiz title is required.');
       return;
     }
     if (questions.length === 0) {
-      setSaveError('At least 1 question is required to save quiz.');
+      setSaveError('At least 1 question is required to save quiz. Click "+ Add Question" below.');
       return;
     }
 
-    setSaveError('');
+    // Validate each question
+    for (let i = 0; i < questions.length; i++) {
+      const q = questions[i];
+      if (!q.questionText || !q.questionText.trim()) {
+        setSaveError(`Question ${i + 1} has empty question text. Please provide question details.`);
+        return;
+      }
+      if (q.type === 'MCQ') {
+        const emptyOptIndex = q.options.findIndex((opt) => !opt || !opt.trim());
+        if (emptyOptIndex !== -1) {
+          setSaveError(`Question ${i + 1}: Option ${emptyOptIndex + 1} is empty. Please fill in all options.`);
+          return;
+        }
+      }
+    }
+
+    // Sanitize question data before sending
+    const sanitizedQuestions = questions.map((q, idx) => {
+      let finalCorrect = q.correctAnswer;
+      if (q.type === 'TRUE_FALSE') {
+        if (!['True', 'False'].includes(finalCorrect)) {
+          finalCorrect = 'True';
+        }
+      } else {
+        if (!q.options.includes(finalCorrect)) {
+          finalCorrect = q.options[0] || 'Option A';
+        }
+      }
+
+      return {
+        ...q,
+        questionText: q.questionText.trim(),
+        correctAnswer: finalCorrect,
+        order: idx
+      };
+    });
+
     setSaving(true);
 
     try {
+      const localToken = typeof window !== 'undefined' ? localStorage.getItem('teacher_session') : null;
+      const headers: Record<string, string> = {
+        'Content-Type': 'application/json',
+        ...(localToken ? { Authorization: `Bearer ${localToken}` } : {})
+      };
+
       const res = await fetch('/api/quiz', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers,
         body: JSON.stringify({
-          title,
-          description,
-          subject,
+          title: title.trim(),
+          description: description.trim(),
+          subject: subject.trim() || 'General',
           difficulty,
-          timeLimitMinutes,
+          timeLimitMinutes: Number(timeLimitMinutes) || 0,
           isPublished,
-          questions
+          questions: sanitizedQuestions
         })
       });
 
@@ -212,16 +330,16 @@ export default function CreateQuizPage() {
 
           <div className="flex bg-slate-950 p-1.5 rounded-2xl border border-slate-800 text-xs font-semibold">
             <button
-              onClick={() => setActiveTab('AI')}
-              className={`px-4 py-2 rounded-xl transition-all ${
+              onClick={() => handleSwitchTab('AI')}
+              className={`px-4 py-2 rounded-xl transition-all cursor-pointer ${
                 activeTab === 'AI' ? 'bg-indigo-600 text-white shadow-md' : 'text-slate-400 hover:text-white'
               }`}
             >
               ✨ AI Generator
             </button>
             <button
-              onClick={() => setActiveTab('MANUAL')}
-              className={`px-4 py-2 rounded-xl transition-all ${
+              onClick={() => handleSwitchTab('MANUAL')}
+              className={`px-4 py-2 rounded-xl transition-all cursor-pointer ${
                 activeTab === 'MANUAL' ? 'bg-indigo-600 text-white shadow-md' : 'text-slate-400 hover:text-white'
               }`}
             >
@@ -229,6 +347,30 @@ export default function CreateQuizPage() {
             </button>
           </div>
         </div>
+
+        {/* Manual Builder Info Card */}
+        {activeTab === 'MANUAL' && (
+          <div className="bg-gradient-to-b from-purple-950/40 via-slate-900 to-slate-900/80 border border-purple-500/20 rounded-3xl p-6 sm:p-8 shadow-2xl flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+            <div>
+              <h2 className="text-xl font-bold text-white flex items-center gap-2">
+                <span>✏️ Manual Quiz Builder</span>
+                <span className="text-xs bg-purple-500/20 text-purple-300 border border-purple-500/30 px-2 py-0.5 rounded-full font-mono">
+                  Custom Mode
+                </span>
+              </h2>
+              <p className="text-slate-400 text-xs mt-1">
+                Manually compose your questions, define choices, and mark the correct answer.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={handleAddManualQuestion}
+              className="bg-purple-600 hover:bg-purple-500 text-white text-xs font-semibold px-4 py-2.5 rounded-xl shadow-lg shadow-purple-600/25 flex items-center gap-2 transition-all cursor-pointer whitespace-nowrap"
+            >
+              <span>+ Add Question</span>
+            </button>
+          </div>
+        )}
 
         {/* AI Generator Controls */}
         {activeTab === 'AI' && (
@@ -468,16 +610,17 @@ export default function CreateQuizPage() {
                   <div className="flex items-center gap-3">
                     <select
                       value={q.type}
-                      onChange={(e) => updateQuestion(idx, 'type', e.target.value)}
-                      className="bg-slate-950 border border-slate-800 text-xs text-slate-300 px-3 py-1.5 rounded-lg outline-none"
+                      onChange={(e) => changeQuestionType(idx, e.target.value as any)}
+                      className="bg-slate-950 border border-slate-800 text-xs text-slate-300 px-3 py-1.5 rounded-lg outline-none cursor-pointer"
                     >
                       <option value="MCQ">Multiple Choice</option>
                       <option value="TRUE_FALSE">True / False</option>
                     </select>
 
                     <button
+                      type="button"
                       onClick={() => removeQuestion(idx)}
-                      className="text-rose-400 hover:text-rose-300 text-xs font-semibold px-2 py-1 bg-rose-500/10 hover:bg-rose-500/20 rounded-lg border border-rose-500/20"
+                      className="text-rose-400 hover:text-rose-300 text-xs font-semibold px-2 py-1 bg-rose-500/10 hover:bg-rose-500/20 rounded-lg border border-rose-500/20 cursor-pointer"
                     >
                       Remove
                     </button>
@@ -485,9 +628,10 @@ export default function CreateQuizPage() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-slate-400 mb-1">Question Text</label>
+                  <label className="block text-xs font-semibold text-slate-400 mb-1">Question Text *</label>
                   <input
                     type="text"
+                    placeholder="e.g. What is the process by which green plants make food?"
                     value={q.questionText}
                     onChange={(e) => updateQuestion(idx, 'questionText', e.target.value)}
                     className="w-full bg-slate-950 border border-slate-700 text-white text-sm px-4 py-2.5 rounded-xl outline-none focus:border-indigo-500"
@@ -497,23 +641,55 @@ export default function CreateQuizPage() {
                 {/* Question Type Options */}
                 {q.type === 'MCQ' && (
                   <div className="space-y-3 pt-2">
-                    <label className="block text-xs font-semibold text-slate-400">Options & Correct Answer</label>
+                    <div className="flex justify-between items-center">
+                      <label className="block text-xs font-semibold text-slate-400">
+                        Choices (Click circle to select the correct answer):
+                      </label>
+                      {q.options.length < 6 && (
+                        <button
+                          type="button"
+                          onClick={() => addOption(idx)}
+                          className="text-xs text-indigo-400 hover:text-indigo-300 font-semibold cursor-pointer"
+                        >
+                          + Add Option
+                        </button>
+                      )}
+                    </div>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                       {q.options.map((opt, optIdx) => (
-                        <div key={optIdx} className="flex items-center gap-2 bg-slate-950 p-2 rounded-xl border border-slate-800">
+                        <div
+                          key={optIdx}
+                          className={`flex items-center gap-2 p-2 rounded-xl border transition-all ${
+                            q.correctAnswer === opt
+                              ? 'bg-indigo-950/40 border-indigo-500/60 shadow-sm'
+                              : 'bg-slate-950 border-slate-800'
+                          }`}
+                        >
                           <input
                             type="radio"
                             name={`correct-${idx}`}
                             checked={q.correctAnswer === opt}
                             onChange={() => updateQuestion(idx, 'correctAnswer', opt)}
                             className="accent-indigo-500 w-4 h-4 cursor-pointer"
+                            title="Set as correct answer"
                           />
                           <input
                             type="text"
+                            placeholder={`Option ${String.fromCharCode(65 + optIdx)}`}
                             value={opt}
                             onChange={(e) => updateOption(idx, optIdx, e.target.value)}
                             className="w-full bg-transparent text-sm text-slate-200 outline-none"
                           />
+                          {q.options.length > 2 && (
+                            <button
+                              type="button"
+                              onClick={() => removeOption(idx, optIdx)}
+                              className="text-slate-500 hover:text-rose-400 text-xs px-1 cursor-pointer"
+                              title="Delete option"
+                            >
+                              ✕
+                            </button>
+                          )}
                         </div>
                       ))}
                     </div>

@@ -24,12 +24,15 @@ export default function EditQuizPage({
 
   // Auth protection
   useEffect(() => {
-    const isAuthenticated =
-      document.cookie.includes('teacher_session=authenticated') ||
-      localStorage.getItem('teacher_session') === 'authenticated';
+    const hasCookie = document.cookie
+      .split('; ')
+      .some((c) => c.startsWith('teacher_session=') && (c.split('=')[1]?.length || 0) > 0);
+    const hasLocal = typeof window !== 'undefined' && Boolean(localStorage.getItem('teacher_session'));
+
+    const isAuthenticated = hasCookie || hasLocal;
 
     if (!isAuthenticated) {
-      router.push('/quiz/teacher/login');
+      window.location.href = '/quiz/teacher/login';
     }
   }, [router]);
 
@@ -114,11 +117,44 @@ export default function EditQuizPage({
   };
 
   const updateOption = (qIdx: number, optIdx: number, val: string) => {
-    const updated = [...questions];
-    const opts = [...updated[qIdx].options];
-    opts[optIdx] = val;
-    updated[qIdx].options = opts;
-    setQuestions(updated);
+    setQuestions((prev) => {
+      const updated = [...prev];
+      const targetQ = { ...updated[qIdx] };
+      const oldVal = targetQ.options[optIdx];
+      const opts = [...targetQ.options];
+      opts[optIdx] = val;
+      targetQ.options = opts;
+
+      if (targetQ.correctAnswer === oldVal || !opts.includes(targetQ.correctAnswer)) {
+        if (targetQ.correctAnswer === oldVal) {
+          targetQ.correctAnswer = val;
+        }
+      }
+      updated[qIdx] = targetQ;
+      return updated;
+    });
+  };
+
+  const changeQuestionType = (idx: number, newType: 'MCQ' | 'TRUE_FALSE') => {
+    setQuestions((prev) => {
+      const updated = [...prev];
+      if (newType === 'TRUE_FALSE') {
+        updated[idx] = {
+          ...updated[idx],
+          type: 'TRUE_FALSE',
+          options: ['True', 'False'],
+          correctAnswer: 'True'
+        };
+      } else {
+        updated[idx] = {
+          ...updated[idx],
+          type: 'MCQ',
+          options: ['Option A', 'Option B', 'Option C', 'Option D'],
+          correctAnswer: 'Option A'
+        };
+      }
+      return updated;
+    });
   };
 
   const removeQuestion = (index: number) => {
@@ -127,6 +163,8 @@ export default function EditQuizPage({
 
   // Save changes
   const handleSaveChanges = async () => {
+    setSaveError('');
+
     if (!title.trim()) {
       setSaveError('Quiz title is required.');
       return;
@@ -136,21 +174,62 @@ export default function EditQuizPage({
       return;
     }
 
-    setSaveError('');
+    // Validate each question
+    for (let i = 0; i < questions.length; i++) {
+      const q = questions[i];
+      if (!q.questionText || !q.questionText.trim()) {
+        setSaveError(`Question ${i + 1} is missing question text.`);
+        return;
+      }
+      if (q.type === 'MCQ') {
+        const emptyOptIndex = q.options.findIndex((opt) => !opt || !opt.trim());
+        if (emptyOptIndex !== -1) {
+          setSaveError(`Question ${i + 1}: Option ${emptyOptIndex + 1} is empty. Please fill in all options.`);
+          return;
+        }
+      }
+    }
+
+    const sanitizedQuestions = questions.map((q, idx) => {
+      let finalCorrect = q.correctAnswer;
+      if (q.type === 'TRUE_FALSE') {
+        if (!['True', 'False'].includes(finalCorrect)) {
+          finalCorrect = 'True';
+        }
+      } else {
+        if (!q.options.includes(finalCorrect)) {
+          finalCorrect = q.options[0] || 'Option A';
+        }
+      }
+
+      return {
+        ...q,
+        questionText: q.questionText.trim(),
+        correctAnswer: finalCorrect,
+        order: idx
+      };
+    });
+
     setSaving(true);
 
     try {
+      const localToken = typeof window !== 'undefined' ? localStorage.getItem('teacher_session') : null;
+      const headers: Record<string, string> = {
+        'Content-Type': 'application/json',
+        ...(localToken ? { Authorization: `Bearer ${localToken}` } : {})
+      };
+
       const res = await fetch(`/api/quiz/${quizId}`, {
         method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
+        headers,
         body: JSON.stringify({
-          title,
-          description,
-          subject,
+          title: title.trim(),
+          description: description.trim(),
+          subject: subject.trim() || 'General',
           difficulty,
-          timeLimitMinutes,
+          timeLimitMinutes: Number(timeLimitMinutes) || 0,
           isPublished,
-          questions
+          questions: sanitizedQuestions
         })
       });
 

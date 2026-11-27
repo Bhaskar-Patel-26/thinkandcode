@@ -13,6 +13,19 @@ export default function TeacherSignupPage() {
   const [loading, setLoading] = useState(false);
   const router = useRouter();
 
+  // If already authenticated, redirect to teacher dashboard
+  React.useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const hasCookie = document.cookie
+        .split('; ')
+        .some((c) => c.startsWith('teacher_session=') && (c.split('=')[1]?.length || 0) > 0);
+      const hasLocal = Boolean(localStorage.getItem('teacher_session'));
+      if (hasCookie || hasLocal) {
+        window.location.href = '/quiz/teacher';
+      }
+    }
+  }, []);
+
   const handleSignup = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
@@ -48,15 +61,17 @@ export default function TeacherSignupPage() {
         return;
       }
 
-      // Store local session fallback
+      // Store local session fallback and sync client cookie
       if (typeof window !== 'undefined') {
-        localStorage.setItem('teacher_session', data.token || 'authenticated');
+        const tokenVal = data.token || 'authenticated';
+        localStorage.setItem('teacher_session', tokenVal);
+        document.cookie = `teacher_session=${encodeURIComponent(tokenVal)}; path=/; max-age=604800; SameSite=Lax`;
         if (data.teacher?.name) {
           localStorage.setItem('teacher_name', data.teacher.name);
         }
       }
 
-      router.push('/quiz/teacher');
+      window.location.href = '/quiz/teacher';
     } catch (err) {
       setError('Connection error. Please try again.');
       setLoading(false);
