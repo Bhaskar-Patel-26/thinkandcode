@@ -23,6 +23,7 @@ const Navbar = () => {
         { name: "Blog", href: "/blog" },
         { name: "SmartLink", href: "/smartlink" },
         { name: "Quiz Hub", href: "/quiz" },
+        { name: "Portfolio", href: "/portfolio" },
         { name: "About", href: "/about" },
         { name: "Contact", href: "/contact" },
     ];
@@ -37,6 +38,7 @@ const Navbar = () => {
     if (
         pathname === "/new-year" ||
         pathname === "/happy-valentine-day" ||
+        pathname?.startsWith("/portfolio") ||
         pathname?.startsWith("/smartlink") ||
         pathname?.startsWith("/q/") ||
         pathname?.startsWith("/n/")

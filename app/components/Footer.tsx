@@ -8,6 +8,7 @@ const Footer = () => {
     const pathname = usePathname();
 
     const footerLinks = [
+        { name: "Portfolio", href: "/portfolio" },
         { name: "About", href: "/about" },
         { name: "Contact", href: "/contact" },
         { name: "Privacy Policy", href: "/privacy-policy" },
@@ -18,6 +19,7 @@ const Footer = () => {
 
     if (
         pathname === "/happy-valentine-day" ||
+        pathname?.startsWith("/portfolio") ||
         pathname?.startsWith("/smartlink") ||
         pathname?.startsWith("/q/") ||
         pathname?.startsWith("/n/")
