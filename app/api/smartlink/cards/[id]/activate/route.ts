@@ -117,7 +117,7 @@ export async function POST(
         return NextResponse.json(
           {
             success: false,
-            error: 'The ₹299 Starter Card supports single direct redirect (Google Reviews, Instagram, WhatsApp, etc.). Multi-link landing pages and dashboard access are available exclusively on ₹499 and ₹999 plans.',
+            error: 'The Starter Card supports single direct redirect (Google Reviews, Instagram, WhatsApp, etc.). Multi-link landing pages and dashboard access are available exclusively on Pro and Growth plans.',
           },
           { status: 403 }
         );
@@ -185,6 +185,15 @@ export async function POST(
       let userRole: UserRole = 'BUSINESS_OWNER';
 
       if (existingUser) {
+        if (!verifyPassword(password, existingUser.passwordHash)) {
+          return NextResponse.json(
+            {
+              success: false,
+              error: 'An account with this email already exists. Please enter your existing dashboard password to link this card.',
+            },
+            { status: 401 }
+          );
+        }
         userId = existingUser.id;
         userName = existingUser.name;
         userEmail = existingUser.email;
@@ -211,6 +220,7 @@ export async function POST(
           name: businessName.trim(),
           slug: pageSlug,
           logoUrl: profileImage || null,
+          planTier: card.planTier,
           ownerUserId: userId,
         });
       }
@@ -282,6 +292,47 @@ export async function POST(
             order: orderIndex++,
             isVisible: true,
           });
+        }
+
+        // 5. UPI Payment Module
+        if (links?.upiId && typeof links.upiId === 'string' && links.upiId.trim()) {
+          modules.push({
+            type: 'BOOKING',
+            title: 'Pay via UPI',
+            subtitle: 'Scan QR or pay directly via any UPI app',
+            configJson: {
+              isUpi: true,
+              upiId: links.upiId.trim(),
+              merchantName: business.name,
+              paymentNote: `${business.name} Payment`,
+            },
+            order: orderIndex++,
+            isVisible: true,
+          });
+        }
+
+        // 6. Custom Manual Buttons (Title & URL)
+        const customLinksInput = Array.isArray(links?.customLinks) ? links.customLinks : [];
+        for (const item of customLinksInput) {
+          if (item?.title?.trim() && item?.url?.trim()) {
+            let customUrl = item.url.trim();
+            if (
+              !customUrl.startsWith('http://') &&
+              !customUrl.startsWith('https://') &&
+              !customUrl.startsWith('tel:') &&
+              !customUrl.startsWith('mailto:')
+            ) {
+              customUrl = `https://${customUrl}`;
+            }
+            modules.push({
+              type: 'OFFERS',
+              title: item.title.trim(),
+              subtitle: '',
+              configJson: { url: customUrl, isCustom: true, icon: '🔗' },
+              order: orderIndex++,
+              isVisible: true,
+            });
+          }
         }
 
         // Fallback module if no links provided
@@ -360,9 +411,9 @@ export async function POST(
     }
 
     // =========================================================================
-    // MODE A: SINGLE DIRECT REDIRECT (STANDARD ₹299 FLOW)
+    // MODE A: SINGLE DIRECT REDIRECT (AND OPTIONAL PRO/GROWTH ACCOUNT SETUP)
     // =========================================================================
-    const { targetUrl } = body;
+    const { targetUrl, createAccount, businessName: directBusinessName, email: directEmail, password: directPassword } = body;
     if (!targetUrl || typeof targetUrl !== 'string') {
       return NextResponse.json(
         { success: false, error: 'Please enter a valid destination target URL' },
@@ -391,6 +442,116 @@ export async function POST(
       targetUrl: urlValidation.normalizedUrl!,
       newPasswordHash,
     });
+
+    // Optional: For Pro / Growth cards, let users create a Dashboard account even when starting in Direct mode
+    const isProOrGrowth = card.planTier === 'TIER_499' || card.planTier === 'TIER_999';
+    if (isProOrGrowth && createAccount && directEmail && directPassword) {
+      if (typeof directEmail !== 'string' || !directEmail.includes('@')) {
+        return NextResponse.json(
+          { success: false, error: 'Please enter a valid email address for dashboard login.' },
+          { status: 400 }
+        );
+      }
+      if (typeof directPassword !== 'string' || directPassword.length < 6) {
+        return NextResponse.json(
+          { success: false, error: 'Dashboard login password must be at least 6 characters.' },
+          { status: 400 }
+        );
+      }
+
+      const cleanEmail = directEmail.trim().toLowerCase();
+      const bizLabel =
+        (typeof directBusinessName === 'string' && directBusinessName.trim().length >= 2
+          ? directBusinessName.trim()
+          : card.business?.name || `SmartLink ${card.internalCode}`);
+
+      const existingUser = await findUserByEmail(cleanEmail);
+      let userId: string;
+      let userName = bizLabel;
+      let userRole: UserRole = 'BUSINESS_OWNER';
+
+      if (existingUser) {
+        if (!verifyPassword(directPassword, existingUser.passwordHash)) {
+          return NextResponse.json(
+            {
+              success: false,
+              error: 'An account with this email already exists. Please enter your existing dashboard password to link this card.',
+            },
+            { status: 401 }
+          );
+        }
+        userId = existingUser.id;
+        userName = existingUser.name;
+        userRole = existingUser.role as UserRole;
+      } else {
+        const newUser = await createUser({
+          email: cleanEmail,
+          passwordHash: hashPassword(directPassword),
+          name: bizLabel,
+          role: 'BUSINESS_OWNER',
+        });
+        userId = newUser.id;
+      }
+
+      let business: any = existingUser?.memberships?.[0]?.business;
+      if (!business) {
+        let baseSlug = bizLabel
+          .toLowerCase()
+          .replace(/[^a-z0-9-]/g, '-')
+          .replace(/-+/g, '-')
+          .replace(/^-|-$/g, '');
+        if (!baseSlug || baseSlug.length < 2) baseSlug = 'biz-1';
+        let counter = 1;
+        let finalSlug = baseSlug;
+        while (true) {
+          const existing = await prisma.sLBusiness.findUnique({ where: { slug: finalSlug } });
+          if (!existing) break;
+          finalSlug = `${baseSlug}-${counter}`;
+          counter++;
+        }
+
+        business = await createBusiness({
+          name: bizLabel,
+          slug: finalSlug,
+          planTier: card.planTier,
+          ownerUserId: userId,
+        });
+      }
+
+      await prisma.sLCard.update({
+        where: { id: card.id },
+        data: { businessId: business.id },
+      });
+
+      const token = signJwt({
+        userId,
+        email: cleanEmail,
+        name: userName,
+        role: userRole,
+        businessId: business.id,
+        businessRole: 'BUSINESS_OWNER',
+      });
+
+      const response = NextResponse.json({
+        success: true,
+        message: 'Direct destination & Dashboard account activated!',
+        mode: 'DIRECT',
+        destinationUrl: updated.directUrl,
+        dashboardUrl: '/smartlink/dashboard',
+      });
+
+      response.cookies.set({
+        name: AUTH_COOKIE_NAME,
+        value: token,
+        httpOnly: true,
+        secure: process.env.NODE_ENV === 'production',
+        sameSite: 'lax',
+        path: '/',
+        maxAge: 60 * 60 * 24 * 7,
+      });
+
+      return response;
+    }
 
     return NextResponse.json({
       success: true,

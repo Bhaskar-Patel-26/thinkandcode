@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState, use } from 'react';
 import Link from 'next/link';
+import { buildSmartLinkUpiUrl, parseSmartLinkUpiUrl } from '@/smartlink/utils/upi-link';
 
 export default function CardDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
@@ -12,7 +13,11 @@ export default function CardDetailPage({ params }: { params: Promise<{ id: strin
 
   // Form states
   const [mode, setMode] = useState<'DIRECT' | 'LANDING_PAGE'>('DIRECT');
+  const [directType, setDirectType] = useState<'url' | 'upi'>('url');
   const [directUrl, setDirectUrl] = useState('');
+  const [directUpiId, setDirectUpiId] = useState('');
+  const [directUpiName, setDirectUpiName] = useState('');
+  const [directUpiNote, setDirectUpiNote] = useState('');
   const [landingPageId, setLandingPageId] = useState<string>('');
   const [saving, setSaving] = useState(false);
   const [notification, setNotification] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
@@ -26,7 +31,20 @@ export default function CardDetailPage({ params }: { params: Promise<{ id: strin
         if (cardData.success) {
           setCard(cardData.card);
           setMode(cardData.card.activeMode || 'DIRECT');
-          setDirectUrl(cardData.card.directUrl || '');
+          const loadedUrl = cardData.card.directUrl || '';
+          const parsedUpi = parseSmartLinkUpiUrl(loadedUrl);
+          if (parsedUpi) {
+            setDirectType('upi');
+            setDirectUpiId(parsedUpi.upiId);
+            setDirectUpiName(parsedUpi.merchantName || cardData.card.business?.name || '');
+            setDirectUpiNote(parsedUpi.paymentNote || '');
+          } else {
+            setDirectType('url');
+            setDirectUrl(loadedUrl);
+            if (cardData.card.business?.name && !directUpiName) {
+              setDirectUpiName(cardData.card.business.name);
+            }
+          }
           setLandingPageId(cardData.card.landingPageId || '');
         }
         if (pagesData.success) {
@@ -49,12 +67,27 @@ export default function CardDetailPage({ params }: { params: Promise<{ id: strin
     setNotification(null);
 
     try {
+      const resolvedDirectUrl =
+        mode === 'DIRECT'
+          ? directType === 'upi'
+            ? buildSmartLinkUpiUrl({
+                upiId: directUpiId,
+                merchantName: directUpiName || card?.business?.name || '',
+                paymentNote: directUpiNote,
+              })
+            : directUrl.trim()
+          : null;
+
+      if (mode === 'DIRECT' && directType === 'upi' && !directUpiId.trim()) {
+        throw new Error('Please enter your UPI ID (e.g. 9111312526@jio)');
+      }
+
       const res = await fetch(`/api/smartlink/cards/${id}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           activeMode: mode,
-          directUrl: mode === 'DIRECT' ? directUrl.trim() : null,
+          directUrl: resolvedDirectUrl,
           landingPageId: mode === 'LANDING_PAGE' ? landingPageId : null,
         }),
       });
@@ -79,6 +112,7 @@ export default function CardDetailPage({ params }: { params: Promise<{ id: strin
   // Helper preset quick buttons for common business destinations
   const applyPreset = (presetUrl: string) => {
     setMode('DIRECT');
+    setDirectType('url');
     setDirectUrl(presetUrl);
   };
 
@@ -225,57 +259,146 @@ export default function CardDetailPage({ params }: { params: Promise<{ id: strin
               {/* Mode A Input */}
               {mode === 'DIRECT' && (
                 <div className="space-y-4 pt-2">
-                  <div>
-                    <label className="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1">
-                      Direct Destination URL
-                    </label>
-                    <input
-                      type="text"
-                      required
-                      placeholder="https://g.page/r/your-review-link"
-                      value={directUrl}
-                      onChange={(e) => setDirectUrl(e.target.value)}
-                      className="w-full px-4 py-3 rounded-xl bg-slate-950 border border-slate-800 text-white font-mono text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                    />
-                    <div className="text-[11px] text-slate-500 mt-1">
-                      Supports full HTTPS links, Google Review shortlinks, Instagram, WhatsApp (`https://wa.me/...`), or phone (`tel:...`).
-                    </div>
+                  {/* Switch between Website/Social Link and UPI Payment */}
+                  <div className="grid grid-cols-2 gap-2 p-1 bg-slate-950 border border-slate-800 rounded-xl text-xs font-semibold">
+                    <button
+                      type="button"
+                      onClick={() => setDirectType('url')}
+                      className={`py-2 px-3 rounded-lg transition-all cursor-pointer ${
+                        directType === 'url'
+                          ? 'bg-indigo-600 text-white shadow font-bold'
+                          : 'text-slate-400 hover:text-white'
+                      }`}
+                    >
+                      🔗 Website / Social Link
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setDirectType('upi')}
+                      className={`py-2 px-3 rounded-lg transition-all cursor-pointer ${
+                        directType === 'upi'
+                          ? 'bg-blue-600 text-white shadow font-bold'
+                          : 'text-slate-400 hover:text-white'
+                      }`}
+                    >
+                      💳 UPI Payment
+                    </button>
                   </div>
 
-                  {/* Quick Preset Buttons */}
-                  <div>
-                    <div className="text-[11px] text-slate-400 mb-2 font-medium">Quick Preset Templates:</div>
-                    <div className="flex flex-wrap gap-2 text-xs">
-                      <button
-                        type="button"
-                        onClick={() => applyPreset('https://g.page/r/thinkandcode/review')}
-                        className="px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-800 text-slate-300 hover:text-white hover:border-slate-700 cursor-pointer"
-                      >
-                        ⭐ Google Review
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => applyPreset('https://instagram.com/thinkandcode')}
-                        className="px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-800 text-slate-300 hover:text-white hover:border-slate-700 cursor-pointer"
-                      >
-                        📸 Instagram
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => applyPreset('https://wa.me/917000485141?text=Hello%20SmartLink')}
-                        className="px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-800 text-slate-300 hover:text-white hover:border-slate-700 cursor-pointer"
-                      >
-                        💬 WhatsApp Chat
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => applyPreset('https://thinkandcode.in')}
-                        className="px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-800 text-slate-300 hover:text-white hover:border-slate-700 cursor-pointer"
-                      >
-                        🌐 Company Website
-                      </button>
+                  {directType === 'url' ? (
+                    <>
+                      <div>
+                        <label className="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1">
+                          Direct Destination URL
+                        </label>
+                        <input
+                          type="text"
+                          required
+                          placeholder="https://g.page/r/your-review-link"
+                          value={directUrl}
+                          onChange={(e) => setDirectUrl(e.target.value)}
+                          className="w-full px-4 py-3 rounded-xl bg-slate-950 border border-slate-800 text-white font-mono text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                        />
+                        <div className="text-[11px] text-slate-500 mt-1">
+                          Supports full HTTPS links, Google Review shortlinks, Instagram, WhatsApp (`https://wa.me/...`), or phone (`tel:...`).
+                        </div>
+                      </div>
+
+                      {/* Quick Preset Buttons */}
+                      <div>
+                        <div className="text-[11px] text-slate-400 mb-2 font-medium">Quick Preset Templates:</div>
+                        <div className="flex flex-wrap gap-2 text-xs">
+                          <button
+                            type="button"
+                            onClick={() => applyPreset('https://g.page/r/thinkandcode/review')}
+                            className="px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-800 text-slate-300 hover:text-white hover:border-slate-700 cursor-pointer"
+                          >
+                            ⭐ Google Review
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => applyPreset('https://instagram.com/thinkandcode')}
+                            className="px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-800 text-slate-300 hover:text-white hover:border-slate-700 cursor-pointer"
+                          >
+                            📸 Instagram
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => applyPreset('https://wa.me/917000485141?text=Hello%20SmartLink')}
+                            className="px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-800 text-slate-300 hover:text-white hover:border-slate-700 cursor-pointer"
+                          >
+                            💬 WhatsApp Chat
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => applyPreset('https://thinkandcode.in')}
+                            className="px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-800 text-slate-300 hover:text-white hover:border-slate-700 cursor-pointer"
+                          >
+                            🌐 Company Website
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setDirectType('upi')}
+                            className="px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-800 text-sky-300 hover:text-white hover:border-sky-500/40 cursor-pointer"
+                          >
+                            💳 UPI Payment
+                          </button>
+                        </div>
+                      </div>
+                    </>
+                  ) : (
+                    <div className="p-4 rounded-xl bg-slate-950 border border-blue-500/30 space-y-3">
+                      <div className="text-xs font-bold text-sky-400 flex items-center gap-1.5">
+                        <span>💳</span>
+                        <span>Direct UPI Payment Configuration</span>
+                      </div>
+
+                      <div>
+                        <label className="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1">
+                          UPI ID (VPA) *
+                        </label>
+                        <input
+                          type="text"
+                          required
+                          placeholder="e.g. 9111312526@jio or shop@okicici"
+                          value={directUpiId}
+                          onChange={(e) => setDirectUpiId(e.target.value)}
+                          className="w-full px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-800 text-white font-mono text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        />
+                      </div>
+
+                      <div className="grid sm:grid-cols-2 gap-3">
+                        <div>
+                          <label className="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1">
+                            Business / Payee Name
+                          </label>
+                          <input
+                            type="text"
+                            placeholder={card?.business?.name || 'Your Business'}
+                            value={directUpiName}
+                            onChange={(e) => setDirectUpiName(e.target.value)}
+                            className="w-full px-3.5 py-2 rounded-xl bg-slate-900 border border-slate-800 text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1">
+                            Payment Note (Optional)
+                          </label>
+                          <input
+                            type="text"
+                            placeholder="SmartLink Payment"
+                            value={directUpiNote}
+                            onChange={(e) => setDirectUpiNote(e.target.value)}
+                            className="w-full px-3.5 py-2 rounded-xl bg-slate-900 border border-slate-800 text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                          />
+                        </div>
+                      </div>
+
+                      <p className="text-[11px] text-slate-400 leading-relaxed">
+                        Customers tapping/scanning this card will go straight to a clean SmartLink UPI checkout page with app deep links, Copy UPI ID, and a dynamic QR code.
+                      </p>
                     </div>
-                  </div>
+                  )}
                 </div>
               )}
 

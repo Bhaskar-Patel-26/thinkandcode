@@ -106,7 +106,12 @@ export async function resolveCardRedirect(
   }
 
   // Direct Mode (or fallback if landing page is not configured)
-  const targetUrl = card.directUrl || `${baseUrl}/smartlink?status=pending_setup&code=${card.internalCode}`;
+  const rawTargetUrl = card.directUrl || '';
+  const targetUrl = rawTargetUrl
+    ? rawTargetUrl.startsWith('/')
+      ? `${baseUrl}${rawTargetUrl}`
+      : rawTargetUrl
+    : `${baseUrl}/smartlink?status=pending_setup&code=${card.internalCode}`;
 
   return {
     status: 'FOUND',

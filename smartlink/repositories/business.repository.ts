@@ -41,6 +41,7 @@ export async function createBusiness(data: {
   name: string;
   slug: string;
   logoUrl?: string | null;
+  planTier?: string;
   ownerUserId?: string;
 }) {
   return prisma.$transaction(async (tx) => {
@@ -49,6 +50,7 @@ export async function createBusiness(data: {
         name: data.name,
         slug: data.slug.toLowerCase().trim(),
         logoUrl: data.logoUrl,
+        ...(data.planTier ? { planTier: data.planTier } : {}),
       },
     });
 

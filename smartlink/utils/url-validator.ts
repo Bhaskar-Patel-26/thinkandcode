@@ -9,6 +9,11 @@ export function isValidDestinationUrl(inputUrl?: string | null): { valid: boolea
 
   const trimmed = inputUrl.trim();
 
+  // Allow safe internal SmartLink UPI payment route
+  if (trimmed === '/smartlink/pay' || trimmed.startsWith('/smartlink/pay?')) {
+    return { valid: true, normalizedUrl: trimmed };
+  }
+
   // Allow custom protocols: tel:, mailto:, sms:, whatsapp:
   if (
     trimmed.startsWith('tel:') ||

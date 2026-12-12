@@ -10,6 +10,7 @@ const MODULE_OPTIONS = [
   { type: 'MENU', label: 'Menu Link', icon: '🍽️' },
   { type: 'SOCIAL', label: 'Instagram', icon: '📸' },
   { type: 'MAPS', label: 'Location', icon: '📍' },
+  { type: 'BOOKING', label: 'UPI Payment', icon: '💳' },
 ];
 
 export default function LandingPageBuilderPage() {
@@ -182,9 +183,37 @@ export default function LandingPageBuilderPage() {
         url: '',
         address: 'ThinkAndCode Studio, 123 Innovation Way',
       };
+    } else if (type === 'BOOKING') {
+      newMod.title = 'Pay via UPI';
+      newMod.subtitle = 'Scan QR or pay directly via any UPI app';
+      newMod.configJson = {
+        isUpi: true,
+        upiId: '',
+        merchantName: title || '',
+        paymentNote: 'SmartLink Payment',
+      };
     }
 
     setModules([...modules, newMod]);
+  };
+
+  const addCustomButton = () => {
+    const customCount = modules.filter((m) => m.configJson?.isCustom || m.type === 'OFFERS').length;
+    setModules([
+      ...modules,
+      {
+        type: 'OFFERS',
+        title: `Custom Link ${customCount + 1}`,
+        subtitle: '',
+        order: modules.length,
+        isVisible: true,
+        configJson: {
+          url: '',
+          isCustom: true,
+          icon: '🔗',
+        },
+      },
+    ]);
   };
 
   const removeModule = (index: number) => {
@@ -403,7 +432,7 @@ export default function LandingPageBuilderPage() {
               <div className="flex items-center justify-between">
                 <div>
                   <h2 className="text-base font-bold text-white">2. Interactive Modules & Buttons</h2>
-                  <p className="text-xs text-slate-400">Configure what buttons appear on the customer's phone (one per link)</p>
+                  <p className="text-xs text-slate-400">Configure preset buttons or add custom buttons manually with title &amp; URL</p>
                 </div>
               </div>
 
@@ -417,7 +446,7 @@ export default function LandingPageBuilderPage() {
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-2">
                         <span className="px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-400 border border-indigo-500/30 font-bold text-[10px] uppercase">
-                          {mod.type}
+                          {mod.configJson?.isUpi ? '💳 UPI PAYMENT' : mod.configJson?.isCustom ? '🔗 CUSTOM BUTTON' : mod.type}
                         </span>
                       </div>
 
@@ -445,11 +474,13 @@ export default function LandingPageBuilderPage() {
                     {/* Common Button Label and Subtitle Inputs */}
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
                       <div>
-                        <label className="text-[10px] text-slate-400 font-semibold uppercase">Button Label</label>
+                        <label className="text-[10px] text-slate-400 font-semibold uppercase">Button Title *</label>
                         <input
                           type="text"
+                          required
                           value={mod.title}
                           onChange={(e) => updateModuleField(index, 'title', e.target.value)}
+                          placeholder="e.g. Visit Website"
                           className="w-full mt-0.5 px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-800 text-white text-xs"
                         />
                       </div>
@@ -603,40 +634,140 @@ export default function LandingPageBuilderPage() {
                           </div>
                         </div>
                       )}
+
+                      {/* 7. UPI PAYMENT */}
+                      {mod.configJson?.isUpi && (
+                        <div className="space-y-2">
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                            <div>
+                              <label className="text-[10px] text-slate-400 font-semibold uppercase">UPI ID (VPA) *</label>
+                              <input
+                                type="text"
+                                required
+                                value={mod.configJson?.upiId || ''}
+                                onChange={(e) => updateModuleConfig(index, 'upiId', e.target.value)}
+                                placeholder="e.g. 9111312526@jio"
+                                className="w-full mt-0.5 px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-800 text-white font-mono text-xs"
+                              />
+                            </div>
+                            <div>
+                              <label className="text-[10px] text-slate-400 font-semibold uppercase">Merchant / Payee Name</label>
+                              <input
+                                type="text"
+                                value={mod.configJson?.merchantName || ''}
+                                onChange={(e) => updateModuleConfig(index, 'merchantName', e.target.value)}
+                                placeholder={title || 'e.g. Viru Cafe'}
+                                className="w-full mt-0.5 px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-800 text-white text-xs"
+                              />
+                            </div>
+                          </div>
+                          <div>
+                            <label className="text-[10px] text-slate-400 font-semibold uppercase">Payment Note</label>
+                            <input
+                              type="text"
+                              value={mod.configJson?.paymentNote || ''}
+                              onChange={(e) => updateModuleConfig(index, 'paymentNote', e.target.value)}
+                              placeholder="SmartLink Payment"
+                              className="w-full mt-0.5 px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-800 text-white text-xs"
+                            />
+                          </div>
+                          {activePage?.slug && (
+                            <div className="text-[11px] text-sky-400 pt-0.5 flex items-center justify-between">
+                              <span>Direct Payment Page: <code className="font-mono">/smartlink/pay/{activePage.slug}</code></span>
+                              <a
+                                href={`/smartlink/pay/${activePage.slug}`}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="underline font-semibold hover:text-sky-300"
+                              >
+                                Test Pay Page ↗
+                              </a>
+                            </div>
+                          )}
+                        </div>
+                      )}
+
+                      {/* 8. CUSTOM BUTTON / OFFERS / BOOKING / CONTACT */}
+                      {!mod.configJson?.isUpi && (mod.configJson?.isCustom || ['OFFERS', 'BOOKING', 'CONTACT'].includes(mod.type)) && (
+                        <div className="grid grid-cols-1 sm:grid-cols-4 gap-2">
+                          <div className="sm:col-span-3">
+                            <label className="text-[10px] text-slate-400 font-semibold uppercase">Button URL *</label>
+                            <input
+                              type="text"
+                              required
+                              value={mod.configJson?.url || mod.configJson?.link || ''}
+                              onChange={(e) => updateModuleConfig(index, 'url', e.target.value)}
+                              placeholder="https://example.com"
+                              className="w-full mt-0.5 px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-800 text-white font-mono text-xs"
+                            />
+                          </div>
+                          <div>
+                            <label className="text-[10px] text-slate-400 font-semibold uppercase">Icon</label>
+                            <select
+                              value={mod.configJson?.icon || '🔗'}
+                              onChange={(e) => updateModuleConfig(index, 'icon', e.target.value)}
+                              className="w-full mt-0.5 px-2 py-1.5 rounded-lg bg-slate-900 border border-slate-800 text-white text-xs"
+                            >
+                              <option value="🔗">🔗 Link</option>
+                              <option value="🎁">🎁 Offer</option>
+                              <option value="📅">📅 Book</option>
+                              <option value="📄">📄 Form / PDF</option>
+                              <option value="🛒">🛒 Shop</option>
+                              <option value="📞">📞 Call</option>
+                              <option value="▶️">▶️ Video</option>
+                              <option value="✨">✨ Special</option>
+                            </select>
+                          </div>
+                        </div>
+                      )}
                     </div>
                   </div>
                 ))}
               </div>
 
-              {/* Add New Module Buttons (One per link) */}
-              <div className="pt-2">
-                <div className="text-xs text-slate-400 font-semibold uppercase tracking-wider mb-2">
-                  + Add Interactive Module (One per link)
+              {/* Add New Module Buttons */}
+              <div className="pt-2 space-y-3">
+                <div>
+                  <div className="text-xs text-slate-400 font-semibold uppercase tracking-wider mb-2">
+                    + Add Interactive Module (One per link)
+                  </div>
+                  <div className="flex flex-wrap gap-2 text-xs">
+                    {MODULE_OPTIONS.map((opt) => {
+                      const isAdded = modules.some((m) => m.type === opt.type);
+                      return (
+                        <button
+                          key={opt.type}
+                          type="button"
+                          disabled={isAdded}
+                          onClick={() => addModule(opt.type)}
+                          className={`px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-all ${
+                            isAdded
+                              ? 'bg-slate-900/60 text-slate-500 border border-slate-800 cursor-not-allowed opacity-60'
+                              : 'bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 cursor-pointer hover:border-slate-600'
+                          }`}
+                          title={isAdded ? 'Already added to page' : `Add ${opt.label} button`}
+                        >
+                          <span>{opt.icon}</span>
+                          <span>{opt.label}</span>
+                          {isAdded && (
+                            <span className="text-[10px] text-emerald-400 font-bold ml-0.5">✓ Added</span>
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
-                <div className="flex flex-wrap gap-2 text-xs">
-                  {MODULE_OPTIONS.map((opt) => {
-                    const isAdded = modules.some((m) => m.type === opt.type);
-                    return (
-                      <button
-                        key={opt.type}
-                        type="button"
-                        disabled={isAdded}
-                        onClick={() => addModule(opt.type)}
-                        className={`px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-all ${
-                          isAdded
-                            ? 'bg-slate-900/60 text-slate-500 border border-slate-800 cursor-not-allowed opacity-60'
-                            : 'bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 cursor-pointer hover:border-slate-600'
-                        }`}
-                        title={isAdded ? 'Already added to page' : `Add ${opt.label} button`}
-                      >
-                        <span>{opt.icon}</span>
-                        <span>{opt.label}</span>
-                        {isAdded && (
-                          <span className="text-[10px] text-emerald-400 font-bold ml-0.5">✓ Added</span>
-                        )}
-                      </button>
-                    );
-                  })}
+
+                {/* Add Manual Custom Button (Unlimited) */}
+                <div className="pt-2 border-t border-slate-800/80">
+                  <button
+                    type="button"
+                    onClick={addCustomButton}
+                    className="w-full py-2.5 px-4 rounded-xl bg-indigo-600/15 hover:bg-indigo-600/25 border border-dashed border-indigo-500/40 text-indigo-300 hover:text-white text-xs font-bold flex items-center justify-center gap-2 transition-all cursor-pointer"
+                  >
+                    <span>+</span>
+                    <span>Add Custom Button (Title &amp; URL)</span>
+                  </button>
                 </div>
               </div>
             </div>
@@ -712,6 +843,12 @@ export default function LandingPageBuilderPage() {
                   } else if (mod.type === 'MAPS') {
                     icon = '📍';
                     btnBg = '#0d9488';
+                  } else if (mod.configJson?.isUpi) {
+                    icon = '💳';
+                    btnBg = '#2563eb';
+                  } else if (mod.configJson?.isCustom || ['OFFERS', 'BOOKING', 'CONTACT'].includes(mod.type)) {
+                    icon = mod.configJson?.icon || '🔗';
+                    btnBg = themeColor;
                   }
 
                   return (

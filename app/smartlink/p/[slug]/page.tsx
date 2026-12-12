@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import { Metadata } from 'next';
 import { findPageBySlug } from '../../../../smartlink/repositories/page.repository';
 import ReviewShieldButton from './ReviewShieldButton';
+import UpiPaymentButton from './UpiPaymentButton';
 import Link from 'next/link';
 
 export const dynamic = 'force-dynamic';
@@ -368,21 +369,39 @@ export default async function CustomerLandingPage({
               );
             }
 
-            // 7. Generic/Other Fallback Modules (Contact, Booking, Offers, Custom Links)
+            // 7. UPI Payment Module (opens instant UPI QR & App payment sheet)
+            if (config.isUpi && config.upiId) {
+              return (
+                <UpiPaymentButton
+                  key={mod.id}
+                  buttonTitle={mod.title}
+                  buttonSubtitle={mod.subtitle}
+                  buttonStyle={buttonStyle}
+                  merchantName={config.merchantName || page.title}
+                  upiId={config.upiId}
+                  paymentNote={config.paymentNote || `${page.title} Payment`}
+                />
+              );
+            }
+
+            // 8. Generic/Other Fallback & Custom Manual Buttons (Contact, Booking, Offers, Custom Links)
             return (
               <a
                 key={mod.id}
                 href={formatUrl(config.url || config.link || config.bookingUrl || config.offerUrl)}
                 target="_blank"
                 rel="noopener noreferrer"
-                className={`block p-4 ${buttonStyle} bg-slate-900 hover:bg-slate-800 border border-slate-700/80 text-white shadow-xl transition-all transform hover:-translate-y-0.5 active:scale-[0.98] text-center cursor-pointer`}
+                className={`block p-4 ${buttonStyle} text-white shadow-xl transition-all transform hover:-translate-y-0.5 active:scale-[0.98] text-center cursor-pointer ${
+                  config.isCustom ? '' : 'bg-slate-900 hover:bg-slate-800 border border-slate-700/80'
+                }`}
+                style={config.isCustom ? { backgroundColor: themeColor } : undefined}
               >
                 <div className="font-extrabold text-sm sm:text-base flex items-center justify-center gap-2">
-                  <span>✨</span>
+                  <span>{config.icon || '🔗'}</span>
                   <span>{mod.title}</span>
                 </div>
                 {mod.subtitle && (
-                  <div className="text-xs text-slate-300 mt-1">{mod.subtitle}</div>
+                  <div className="text-xs text-white/90 mt-1">{mod.subtitle}</div>
                 )}
               </a>
             );

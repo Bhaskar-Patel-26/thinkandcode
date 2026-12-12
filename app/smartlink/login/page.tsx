@@ -105,6 +105,18 @@ export default function SmartLinkLoginPage() {
               {loading ? 'Authenticating...' : 'Sign In →'}
             </button>
           </form>
+
+          <div className="mt-6 pt-5 border-t border-slate-800/80 text-center space-y-2">
+            <p className="text-xs text-slate-400">
+              Using a Pro / Growth card in Single-Link mode without a login?
+            </p>
+            <Link
+              href="/smartlink/activate"
+              className="inline-flex items-center justify-center gap-1.5 text-xs font-semibold text-amber-400 hover:text-amber-300 hover:underline transition-colors"
+            >
+              <span>Convert to Multi-Link / Setup with Card Code &amp; PIN →</span>
+            </Link>
+          </div>
         </div>
       </div>
     </div>

@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
+import { buildSmartLinkUpiUrl, parseSmartLinkUpiUrl } from '@/smartlink/utils/upi-link';
 
 export default function ActivateCardPage() {
   const params = useParams();
@@ -14,7 +15,11 @@ export default function ActivateCardPage() {
   const [activeTab, setActiveTab] = useState<'multi' | 'direct'>('multi');
 
   // Single Direct Mode states
+  const [directType, setDirectType] = useState<'url' | 'upi'>('url');
   const [targetUrl, setTargetUrl] = useState('');
+  const [directUpiId, setDirectUpiId] = useState('');
+  const [directUpiName, setDirectUpiName] = useState('');
+  const [directUpiNote, setDirectUpiNote] = useState('');
   const [editPassword, setEditPassword] = useState('');
 
   // Multi-Link Mode states
@@ -28,9 +33,12 @@ export default function ActivateCardPage() {
   const [whatsapp, setWhatsapp] = useState('');
   const [instagram, setInstagram] = useState('');
   const [websiteOrMenu, setWebsiteOrMenu] = useState('');
+  const [upiId, setUpiId] = useState('');
+  const [customLinks, setCustomLinks] = useState<{ title: string; url: string }[]>([]);
   const [reviewShieldEnabled, setReviewShieldEnabled] = useState(true);
 
   const [submitting, setSubmitting] = useState(false);
+  const [showPreview, setShowPreview] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [successData, setSuccessData] = useState<any>(null);
 
@@ -48,7 +56,16 @@ export default function ActivateCardPage() {
             setActiveTab('multi');
           }
           if (data.card.currentDestination && !data.card.currentDestination.startsWith('/smartlink/p/')) {
-            setTargetUrl(data.card.currentDestination);
+            const parsedUpi = parseSmartLinkUpiUrl(data.card.currentDestination);
+            if (parsedUpi) {
+              setDirectType('upi');
+              setDirectUpiId(parsedUpi.upiId);
+              setDirectUpiName(parsedUpi.merchantName || '');
+              setDirectUpiNote(parsedUpi.paymentNote || '');
+            } else {
+              setDirectType('url');
+              setTargetUrl(data.card.currentDestination);
+            }
           }
         } else {
           setError(data.error || 'Card not found');
@@ -88,9 +105,30 @@ export default function ActivateCardPage() {
 
   const handleDirectSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!targetUrl.trim() || !editPassword.trim()) {
-      setError('Please fill in both the destination URL and QR edit password / PIN');
+    const resolvedTargetUrl =
+      directType === 'upi'
+        ? buildSmartLinkUpiUrl({
+            upiId: directUpiId,
+            merchantName: directUpiName,
+            paymentNote: directUpiNote,
+          })
+        : targetUrl.trim();
+
+    if (directType === 'upi' && !directUpiId.trim()) {
+      setError('Please enter your UPI ID (e.g. 9111312526@jio)');
       return;
+    }
+
+    if (!resolvedTargetUrl || !editPassword.trim()) {
+      setError('Please fill in both your destination and QR edit password / PIN');
+      return;
+    }
+
+    if (!isTier299) {
+      if (!businessName.trim() || !email.trim() || !password || password.length < 6) {
+        setError('Please fill in Business Name, Email, and Dashboard Password (min 6 characters)');
+        return;
+      }
     }
 
     setSubmitting(true);
@@ -102,8 +140,16 @@ export default function ActivateCardPage() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           mode: 'DIRECT',
-          targetUrl: targetUrl.trim(),
+          targetUrl: resolvedTargetUrl,
           editPassword: editPassword.trim(),
+          ...(!isTier299
+            ? {
+                createAccount: true,
+                businessName: businessName.trim(),
+                email: email.trim().toLowerCase(),
+                password,
+              }
+            : {}),
         }),
       });
 
@@ -113,13 +159,16 @@ export default function ActivateCardPage() {
       }
 
       setSuccessData({
-        title: 'Destination Activated!',
-        message: 'Redirecting to your live link in 2 seconds...',
+        title: data.dashboardUrl ? 'Direct Link & Dashboard Ready!' : 'Destination Activated!',
+        message: data.dashboardUrl
+          ? 'Redirecting to your dashboard where you can manage links & convert to Multi-Link anytime...'
+          : 'Redirecting to your live link in 2 seconds...',
         url: data.destinationUrl,
+        dashboardUrl: data.dashboardUrl,
       });
 
       setTimeout(() => {
-        window.location.href = data.destinationUrl;
+        window.location.href = data.dashboardUrl || data.destinationUrl;
       }, 1800);
     } catch (err: any) {
       setError(err.message || 'Error occurred while activating card');
@@ -156,6 +205,10 @@ export default function ActivateCardPage() {
             whatsapp: whatsapp.trim() || undefined,
             instagram: instagram.trim() || undefined,
             websiteOrMenu: websiteOrMenu.trim() || undefined,
+            upiId: upiId.trim() || undefined,
+            customLinks: customLinks
+              .filter((c) => c.title.trim() && c.url.trim())
+              .map((c) => ({ title: c.title.trim(), url: c.url.trim() })),
           },
           reviewShieldEnabled: card?.planTier === 'TIER_999' ? reviewShieldEnabled : false,
         }),
@@ -219,7 +272,7 @@ export default function ActivateCardPage() {
                 : 'bg-blue-500/20 text-blue-300 border-blue-500/30'
             }`}
           >
-            {isTier999 ? '🚀 ₹999 Growth' : isTier499 ? '💎 ₹499 Pro' : '⚡ ₹299 Starter'}
+            {isTier999 ? '🚀 Growth' : isTier499 ? '💎 Pro' : '⚡ Starter'}
           </span>
         </div>
 
@@ -238,9 +291,6 @@ export default function ActivateCardPage() {
                 Stand <span className="text-amber-400 font-mono font-bold">{card?.internalCode}</span> instantly redirects to your target link when scanned or tapped.
               </div>
             </div>
-            <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-blue-500/20 text-blue-300 font-mono">
-              ₹299
-            </span>
           </div>
         ) : (
           <>
@@ -273,6 +323,19 @@ export default function ActivateCardPage() {
                 ⚡ Single Direct URL
               </button>
             </div>
+
+            {card?.isActivated && card?.activeMode === 'DIRECT' && activeTab === 'direct' && (
+              <div className="mb-3 p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/20 text-[11px] text-amber-200 flex items-center justify-between gap-2">
+                <span>Currently in Single Link mode. Want multiple buttons?</span>
+                <button
+                  type="button"
+                  onClick={() => setActiveTab('multi')}
+                  className="px-2.5 py-1 rounded-lg bg-amber-500 text-slate-950 font-bold text-[10px] whitespace-nowrap cursor-pointer hover:bg-amber-400"
+                >
+                  Convert to Multi-Link →
+                </button>
+              </div>
+            )}
           </>
         )}
 
@@ -465,7 +528,69 @@ export default function ActivateCardPage() {
                 </div>
               </div>
 
-              {/* ₹999 Review Shield Switch */}
+              <div>
+                <label className="text-[10px] font-bold uppercase tracking-wider text-slate-300 block mb-0.5">
+                  💳 UPI ID for Instant Payments (Optional)
+                </label>
+                <input
+                  type="text"
+                  placeholder="e.g. yourname@okicici or 9111312526@jio"
+                  value={upiId}
+                  onChange={(e) => setUpiId(e.target.value)}
+                  className="w-full px-2.5 py-1.5 rounded-xl bg-[#17233d] border border-slate-700/80 text-white text-xs font-mono focus:ring-2 focus:ring-orange-500 outline-none"
+                />
+              </div>
+
+              {/* Custom Manual Buttons (Title & URL) */}
+              {customLinks.length > 0 && (
+                <div className="pt-2 space-y-2 border-t border-slate-800/80">
+                  {customLinks.map((item, idx) => (
+                    <div key={idx} className="grid grid-cols-1 sm:grid-cols-12 gap-1.5 items-center bg-[#141e33] p-2 rounded-xl border border-slate-800">
+                      <input
+                        type="text"
+                        placeholder="Button Title (e.g. Offer)"
+                        value={item.title}
+                        onChange={(e) => {
+                          const updated = [...customLinks];
+                          updated[idx] = { ...updated[idx], title: e.target.value };
+                          setCustomLinks(updated);
+                        }}
+                        className="sm:col-span-5 px-2.5 py-1.5 rounded-lg bg-[#0d1527] border border-slate-700/80 text-white text-xs focus:ring-2 focus:ring-orange-500 outline-none"
+                      />
+                      <input
+                        type="text"
+                        placeholder="https://example.com"
+                        value={item.url}
+                        onChange={(e) => {
+                          const updated = [...customLinks];
+                          updated[idx] = { ...updated[idx], url: e.target.value };
+                          setCustomLinks(updated);
+                        }}
+                        className="sm:col-span-6 px-2.5 py-1.5 rounded-lg bg-[#0d1527] border border-slate-700/80 text-white text-xs font-mono focus:ring-2 focus:ring-orange-500 outline-none"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setCustomLinks(customLinks.filter((_, i) => i !== idx))}
+                        className="sm:col-span-1 text-red-400 hover:text-red-300 text-xs font-bold py-1 cursor-pointer text-center"
+                        title="Remove button"
+                      >
+                        ✕
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              <button
+                type="button"
+                onClick={() => setCustomLinks([...customLinks, { title: '', url: '' }])}
+                className="w-full py-1.5 px-3 rounded-xl bg-[#17233d] hover:bg-[#1e2d4f] border border-dashed border-amber-500/40 text-amber-300 text-xs font-semibold transition-all cursor-pointer flex items-center justify-center gap-1.5"
+              >
+                <span>+</span>
+                <span>Add Custom Button (Title &amp; URL)</span>
+              </button>
+
+              {/* Growth Review Shield Switch */}
               {isTier999 && (
                 <div className="pt-1.5 border-t border-slate-800 flex items-center justify-between">
                   <div>
@@ -500,64 +625,227 @@ export default function ActivateCardPage() {
               />
             </div>
 
-            <button
-              type="submit"
-              disabled={submitting}
-              className="w-full py-3 rounded-xl bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 active:scale-[0.98] text-white font-extrabold text-xs sm:text-sm shadow-xl shadow-orange-600/30 transition-all cursor-pointer flex items-center justify-center gap-2"
-            >
-              {submitting ? (
-                <>
-                  <div className="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                  <span>Launching Page & Dashboard...</span>
-                </>
-              ) : (
-                <span>🚀 Launch Multi-Link Page & Go to Dashboard</span>
-              )}
-            </button>
+            <div className="space-y-2 pt-1">
+              <button
+                type="button"
+                onClick={() => setShowPreview(true)}
+                className="w-full py-2.5 rounded-xl bg-indigo-600/20 hover:bg-indigo-600/30 border border-indigo-500/40 active:scale-[0.98] text-indigo-300 hover:text-white font-bold text-xs sm:text-sm transition-all cursor-pointer flex items-center justify-center gap-2"
+              >
+                <span>👁️</span>
+                <span>Preview Multi-Link Page</span>
+              </button>
+
+              <button
+                type="submit"
+                disabled={submitting}
+                className="w-full py-3 rounded-xl bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 active:scale-[0.98] text-white font-extrabold text-xs sm:text-sm shadow-xl shadow-orange-600/30 transition-all cursor-pointer flex items-center justify-center gap-2"
+              >
+                {submitting ? (
+                  <>
+                    <div className="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                    <span>Launching Page & Dashboard...</span>
+                  </>
+                ) : (
+                  <span>🚀 Launch Multi-Link Page & Go to Dashboard</span>
+                )}
+              </button>
+            </div>
           </form>
         )}
 
-        {/* TAB 2: SINGLE DIRECT URL (₹299 STYLE) */}
+        {/* TAB 2: SINGLE DIRECT URL */}
         {activeTab === 'direct' && (
           <form onSubmit={handleDirectSubmit} className="space-y-3">
-            <div className="space-y-1">
-              <label className="text-[10px] font-extrabold tracking-wider uppercase text-slate-300">
-                DESTINATION TARGET URL *
-              </label>
+            {/* Step 1: Business Profile & Dashboard Account (Pro / Growth Only — same position as Multi-Link mode) */}
+            {!isTier299 && (
+              <div className="bg-[#10192e] border border-slate-800 rounded-2xl p-3 space-y-2.5">
+                <div className="text-[11px] font-extrabold uppercase tracking-wider text-orange-400 flex items-center gap-1.5">
+                  <span>🏢</span> 1. Business Profile &amp; Dashboard Login
+                </div>
 
-              <input
-                type="url"
-                required
-                placeholder="https://example.com/target"
-                value={targetUrl}
-                onChange={(e) => setTargetUrl(e.target.value)}
-                className="w-full px-3 py-2 rounded-xl bg-[#141e33] border border-slate-700/80 text-white placeholder-slate-500 text-xs font-mono focus:ring-2 focus:ring-blue-500 outline-none"
-              />
+                <div>
+                  <label className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-0.5">
+                    Business / Store Name *
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    placeholder="e.g. Viru Cafe & Restro"
+                    value={businessName}
+                    onChange={(e) => handleBusinessNameChange(e.target.value)}
+                    className="w-full px-3 py-1.5 rounded-xl bg-[#17233d] border border-slate-700/80 text-white text-xs focus:ring-2 focus:ring-orange-500 outline-none"
+                  />
+                </div>
 
-              <div className="flex items-center gap-1.5 pt-0.5 overflow-x-auto scrollbar-none text-[10px]">
-                <span className="text-slate-500 text-[9px] uppercase font-bold">Presets:</span>
+                <div className="grid grid-cols-2 gap-2">
+                  <div>
+                    <label className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-0.5">
+                      Your Email *
+                    </label>
+                    <input
+                      type="email"
+                      required
+                      placeholder="owner@gmail.com"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      className="w-full px-3 py-1.5 rounded-xl bg-[#17233d] border border-slate-700/80 text-white text-xs focus:ring-2 focus:ring-orange-500 outline-none"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-0.5">
+                      Dashboard Password *
+                    </label>
+                    <input
+                      type="password"
+                      required
+                      placeholder="Min 6 chars"
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      className="w-full px-3 py-1.5 rounded-xl bg-[#17233d] border border-slate-700/80 text-white text-xs focus:ring-2 focus:ring-orange-500 outline-none"
+                    />
+                  </div>
+                </div>
+
+                <p className="text-[10px] text-slate-400 leading-snug">
+                  Use this login anytime at <span className="text-sky-400">/smartlink/login</span> to view scans or convert to Multi-Link.
+                </p>
+              </div>
+            )}
+
+            {/* Step 2: Direct Destination (Website / Social Link OR UPI Payment) */}
+            <div className={!isTier299 ? 'bg-[#10192e] border border-slate-800 rounded-2xl p-3 space-y-2.5' : 'space-y-3'}>
+              {!isTier299 && (
+                <div className="text-[11px] font-extrabold uppercase tracking-wider text-amber-400 flex items-center gap-1.5">
+                  <span>⚡</span> 2. Direct Destination
+                </div>
+              )}
+
+              {/* Switch between Regular Link & UPI Payment */}
+              <div className="grid grid-cols-2 gap-1.5 p-1 bg-[#141e33] border border-slate-800 rounded-xl text-[11px] font-semibold">
                 <button
                   type="button"
-                  onClick={() => setTargetUrl('https://g.page/r/your-google-review-id/review')}
-                  className="px-2 py-0.5 rounded-md bg-slate-800 hover:bg-slate-700 text-amber-300"
+                  onClick={() => setDirectType('url')}
+                  className={`py-1.5 px-2 rounded-lg transition-all text-center cursor-pointer ${
+                    directType === 'url'
+                      ? 'bg-blue-600 text-white shadow font-bold'
+                      : 'text-slate-400 hover:text-white'
+                  }`}
                 >
-                  ⭐ Review
+                  🔗 Website / Social
                 </button>
                 <button
                   type="button"
-                  onClick={() => setTargetUrl('https://wa.me/917000485141')}
-                  className="px-2 py-0.5 rounded-md bg-slate-800 hover:bg-slate-700 text-emerald-300"
+                  onClick={() => setDirectType('upi')}
+                  className={`py-1.5 px-2 rounded-lg transition-all text-center cursor-pointer ${
+                    directType === 'upi'
+                      ? 'bg-blue-600 text-white shadow font-bold'
+                      : 'text-slate-400 hover:text-white'
+                  }`}
                 >
-                  💬 WhatsApp
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setTargetUrl('https://instagram.com/yourbrand')}
-                  className="px-2 py-0.5 rounded-md bg-slate-800 hover:bg-slate-700 text-pink-300"
-                >
-                  📸 Instagram
+                  💳 UPI Payment
                 </button>
               </div>
+
+              {directType === 'url' ? (
+                <div className="space-y-1">
+                  <label className="text-[10px] font-extrabold tracking-wider uppercase text-slate-300">
+                    DESTINATION TARGET URL *
+                  </label>
+
+                  <input
+                    type="url"
+                    required
+                    placeholder="https://example.com/target"
+                    value={targetUrl}
+                    onChange={(e) => setTargetUrl(e.target.value)}
+                    className="w-full px-3 py-2 rounded-xl bg-[#141e33] border border-slate-700/80 text-white placeholder-slate-500 text-xs font-mono focus:ring-2 focus:ring-blue-500 outline-none"
+                  />
+
+                  <div className="flex items-center gap-1.5 pt-0.5 overflow-x-auto scrollbar-none text-[10px]">
+                    <span className="text-slate-500 text-[9px] uppercase font-bold">Presets:</span>
+                    <button
+                      type="button"
+                      onClick={() => setTargetUrl('https://g.page/r/your-google-review-id/review')}
+                      className="px-2 py-0.5 rounded-md bg-slate-800 hover:bg-slate-700 text-amber-300 cursor-pointer"
+                    >
+                      ⭐ Review
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setTargetUrl('https://wa.me/917000485141')}
+                      className="px-2 py-0.5 rounded-md bg-slate-800 hover:bg-slate-700 text-emerald-300 cursor-pointer"
+                    >
+                      💬 WhatsApp
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setTargetUrl('https://instagram.com/yourbrand')}
+                      className="px-2 py-0.5 rounded-md bg-slate-800 hover:bg-slate-700 text-pink-300 cursor-pointer"
+                    >
+                      📸 Instagram
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setDirectType('upi')}
+                      className="px-2 py-0.5 rounded-md bg-slate-800 hover:bg-slate-700 text-sky-300 cursor-pointer"
+                    >
+                      💳 UPI Pay
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <div className="bg-[#141e33]/60 border border-blue-500/25 rounded-xl p-3 space-y-2.5">
+                  <div className="text-[11px] font-extrabold uppercase tracking-wider text-sky-400 flex items-center gap-1.5">
+                    <span>💳</span> Instant UPI Payment Setup
+                  </div>
+
+                  <div>
+                    <label className="text-[10px] font-bold uppercase tracking-wider text-slate-300 block mb-0.5">
+                      Your UPI ID (VPA) *
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      placeholder="e.g. 9111312526@jio or shop@okicici"
+                      value={directUpiId}
+                      onChange={(e) => setDirectUpiId(e.target.value)}
+                      className="w-full px-3 py-2 rounded-xl bg-[#17233d] border border-slate-700/80 text-white text-xs font-mono focus:ring-2 focus:ring-blue-500 outline-none"
+                    />
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    <div>
+                      <label className="text-[10px] font-bold uppercase tracking-wider text-slate-300 block mb-0.5">
+                        Business / Payee Name
+                      </label>
+                      <input
+                        type="text"
+                        placeholder="e.g. Viru Cafe (Optional)"
+                        value={directUpiName}
+                        onChange={(e) => setDirectUpiName(e.target.value)}
+                        className="w-full px-3 py-1.5 rounded-xl bg-[#17233d] border border-slate-700/80 text-white text-xs focus:ring-2 focus:ring-blue-500 outline-none"
+                      />
+                    </div>
+                    <div>
+                      <label className="text-[10px] font-bold uppercase tracking-wider text-slate-300 block mb-0.5">
+                        Payment Note
+                      </label>
+                      <input
+                        type="text"
+                        placeholder="SmartLink Payment"
+                        value={directUpiNote}
+                        onChange={(e) => setDirectUpiNote(e.target.value)}
+                        className="w-full px-3 py-1.5 rounded-xl bg-[#17233d] border border-slate-700/80 text-white text-xs focus:ring-2 focus:ring-blue-500 outline-none"
+                      />
+                    </div>
+                  </div>
+
+                  <p className="text-[10px] text-slate-400 leading-snug">
+                    Customers scanning this stand automatically open a clean UPI checkout page with app deep links, Copy UPI ID, and dynamic QR.
+                  </p>
+                </div>
+              )}
             </div>
 
             <div className="space-y-1">
@@ -601,7 +889,7 @@ export default function ActivateCardPage() {
                     <span>✨</span> Need Multiple Links & Digital Menu?
                   </div>
                   <p className="text-[11px] text-slate-400 leading-snug">
-                    Multi-link pages with custom logo, WhatsApp orders, and business dashboard are included on our <strong className="text-white">₹499 Pro</strong> & <strong className="text-white">₹999 Review Shield</strong> cards.
+                    Multi-link pages with custom logo, WhatsApp orders, and business dashboard are included on our <strong className="text-white">Pro</strong> &amp; <strong className="text-white">Growth Review Shield</strong> cards.
                   </p>
                 </div>
               </div>
@@ -619,6 +907,164 @@ export default function ActivateCardPage() {
           </p>
         </div>
       </div>
+
+      {/* LIVE MULTI-LINK PAGE PREVIEW MODAL */}
+      {showPreview && (
+        <div className="fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
+          <div className="w-full max-w-sm bg-[#0d1527] border border-slate-800 rounded-3xl p-4 shadow-2xl space-y-4 my-auto">
+            <div className="flex items-center justify-between border-b border-slate-800 pb-2.5">
+              <div className="flex items-center gap-2">
+                <span className="text-sm">📱</span>
+                <span className="text-xs font-extrabold uppercase tracking-wider text-slate-200">
+                  Live Multi-Link Preview
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowPreview(false)}
+                className="w-7 h-7 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white text-xs font-bold flex items-center justify-center cursor-pointer"
+                aria-label="Close preview"
+              >
+                ✕
+              </button>
+            </div>
+
+            {/* Simulated Mobile Phone Screen */}
+            <div className="rounded-[32px] bg-[#090d16] border-4 border-slate-700 p-4 shadow-inner min-h-[420px] flex flex-col justify-between space-y-5">
+              <div className="space-y-4">
+                <div className="w-20 h-3 bg-slate-800 rounded-full mx-auto" />
+
+                {/* Business Profile Header */}
+                <div className="text-center space-y-2 pt-1">
+                  {profileImage ? (
+                    <img
+                      src={profileImage}
+                      alt="Business preview"
+                      className="w-16 h-16 rounded-full mx-auto object-cover border-2 border-white/20 shadow-lg"
+                    />
+                  ) : (
+                    <div
+                      className="w-16 h-16 rounded-2xl mx-auto flex items-center justify-center font-bold text-2xl text-white shadow-lg"
+                      style={{ backgroundColor: isTier999 ? '#059669' : '#ea580c' }}
+                    >
+                      ⚡
+                    </div>
+                  )}
+                  <h3 className="font-extrabold text-base text-white">
+                    {businessName.trim() || 'Your Business Name'}
+                  </h3>
+                  <p className="text-[11px] text-slate-300">
+                    Scan or tap to connect with us!
+                  </p>
+                </div>
+
+                {/* Live Buttons Stack */}
+                <div className="space-y-2.5">
+                  {googleReview.trim() && (
+                    <div className="p-3 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-600 text-white text-center shadow-lg">
+                      <div className="font-extrabold text-xs flex items-center justify-center gap-1.5">
+                        <span>⭐</span>
+                        <span>Review Us on Google</span>
+                      </div>
+                      <div className="text-[10px] text-white/90 mt-0.5">
+                        {isTier999 && reviewShieldEnabled
+                          ? 'Rate your 5-star experience with us'
+                          : 'Tap to leave your review on Google'}
+                      </div>
+                    </div>
+                  )}
+
+                  {whatsapp.trim() && (
+                    <div className="p-3 rounded-2xl bg-emerald-600 text-white text-center shadow-lg">
+                      <div className="font-extrabold text-xs flex items-center justify-center gap-1.5">
+                        <span>💬</span>
+                        <span>Chat &amp; Order on WhatsApp</span>
+                      </div>
+                      <div className="text-[10px] text-white/90 mt-0.5">
+                        Instant response on WhatsApp
+                      </div>
+                    </div>
+                  )}
+
+                  {instagram.trim() && (
+                    <div className="p-3 rounded-2xl bg-gradient-to-r from-purple-600 via-pink-600 to-rose-500 text-white text-center shadow-lg">
+                      <div className="font-extrabold text-xs flex items-center justify-center gap-1.5">
+                        <span>📸</span>
+                        <span>Follow Us on Instagram</span>
+                      </div>
+                      <div className="text-[10px] text-white/90 mt-0.5">
+                        Check out our latest stories &amp; updates
+                      </div>
+                    </div>
+                  )}
+
+                  {websiteOrMenu.trim() && (
+                    <div className="p-3 rounded-2xl bg-gradient-to-r from-blue-600 to-indigo-600 text-white text-center shadow-lg">
+                      <div className="font-extrabold text-xs flex items-center justify-center gap-1.5">
+                        <span>🍽️</span>
+                        <span>Digital Menu &amp; Website</span>
+                      </div>
+                      <div className="text-[10px] text-white/90 mt-0.5">
+                        Explore our catalog &amp; offerings
+                      </div>
+                    </div>
+                  )}
+
+                  {upiId.trim() && (
+                    <div className="p-3 rounded-2xl bg-[#2563eb] text-white text-center shadow-lg">
+                      <div className="font-extrabold text-xs flex items-center justify-center gap-1.5">
+                        <span>💳</span>
+                        <span>Pay via UPI</span>
+                      </div>
+                      <div className="text-[10px] text-white/90 mt-0.5">
+                        Scan QR or pay directly via any UPI app
+                      </div>
+                    </div>
+                  )}
+
+                  {customLinks
+                    .filter((c) => c.title.trim() || c.url.trim())
+                    .map((item, idx) => (
+                      <div
+                        key={idx}
+                        className="p-3 rounded-2xl text-white text-center shadow-lg"
+                        style={{ backgroundColor: isTier999 ? '#059669' : '#ea580c' }}
+                      >
+                        <div className="font-extrabold text-xs flex items-center justify-center gap-1.5">
+                          <span>🔗</span>
+                          <span>{item.title.trim() || 'Custom Button'}</span>
+                        </div>
+                      </div>
+                    ))}
+
+                  {!googleReview.trim() &&
+                    !whatsapp.trim() &&
+                    !instagram.trim() &&
+                    !websiteOrMenu.trim() &&
+                    !upiId.trim() &&
+                    !customLinks.some((c) => c.title.trim() || c.url.trim()) && (
+                      <div className="p-4 rounded-2xl bg-slate-900/80 border border-dashed border-slate-700 text-center text-[11px] text-slate-400">
+                        Add links in the form to preview your interactive buttons here.
+                      </div>
+                    )}
+                </div>
+              </div>
+
+              <div className="text-[10px] text-slate-500 text-center pt-2">
+                Powered by ThinkAndCode SmartLink
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setShowPreview(false)}
+              className="w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold transition-all cursor-pointer"
+            >
+              ← Back to Edit
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

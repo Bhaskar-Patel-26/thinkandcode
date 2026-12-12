@@ -91,13 +91,6 @@ export default function SmartLinkLandingPage() {
             >
               Open Dashboard →
             </Link>
-            <Link
-              href="/q/rRcy6mpn3zv5"
-              target="_blank"
-              className="w-full sm:w-auto px-8 py-3.5 rounded-xl font-medium text-slate-300 bg-slate-900 hover:bg-slate-800 border border-slate-800 hover:border-slate-700 transition-all text-base"
-            >
-              Test Live TC001 Scan 📱
-            </Link>
           </div>
 
           {/* Feature Badges */}
