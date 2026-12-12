@@ -8,6 +8,7 @@
     "start": "next start",
     "lint": "eslint",
     "seed:admin": "tsx smartlink/scripts/seed-admin.ts",
+    "seed:cards": "tsx smartlink/scripts/seed-cards.ts",
     "clear:data": "tsx smartlink/scripts/clear-data.ts"
   },
   "dependencies": {

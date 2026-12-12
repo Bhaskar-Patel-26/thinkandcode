@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import prisma from '@/lib/prisma';
 import { getSession } from '@/smartlink/services/auth.service';
 import {
   listPagesByBusiness,
@@ -54,16 +55,50 @@ export async function POST(req: NextRequest) {
   }
 
   try {
+    const [existingPagesCount, linkedCardsBeforeCount] = await Promise.all([
+      prisma.sLPage.count({
+        where: { businessId: targetBusinessId },
+      }),
+      prisma.sLCard.count({
+        where: {
+          businessId: targetBusinessId,
+          activeMode: 'LANDING_PAGE',
+          landingPageId: { not: null },
+        },
+      }),
+    ]);
+
     const page = await upsertPageWithModules({
       id: body.id,
       businessId: targetBusinessId,
       data: parsed.data,
     });
 
+    let linkedCardsCount = 0;
+    if (page && (!body.id || existingPagesCount === 0 || linkedCardsBeforeCount === 0)) {
+      // Automatically route unlinked Pro/Growth cards of this business to the published Landing Page
+      const result = await prisma.sLCard.updateMany({
+        where: {
+          businessId: targetBusinessId,
+          landingPageId: null,
+          planTier: { in: ['TIER_499', 'TIER_999'] },
+        },
+        data: {
+          activeMode: 'LANDING_PAGE',
+          landingPageId: page.id,
+        },
+      });
+      linkedCardsCount = result.count;
+    }
+
     return NextResponse.json({
       success: true,
       page,
-      message: 'Landing page saved successfully',
+      linkedCardsCount,
+      message:
+        linkedCardsCount > 0
+          ? `Landing page published & activated on ${linkedCardsCount} card(s)!`
+          : 'Landing page saved successfully',
     });
   } catch (error: any) {
     return NextResponse.json({ success: false, error: error.message }, { status: 400 });

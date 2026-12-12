@@ -362,7 +362,7 @@ export default function BusinessDashboardOverview() {
                   <span className="text-xl">🛡️</span>
                   <div>
                     <div className="font-bold text-xs text-white">Smart Review Shield</div>
-                    <div className="text-[10px] text-amber-400 font-semibold">₹999 Growth Card Feature</div>
+                    <div className="text-[10px] text-amber-400 font-semibold">Growth Plan Feature</div>
                   </div>
                 </div>
                 <span className="px-2 py-0.5 rounded text-[9px] font-bold uppercase bg-amber-500/20 text-amber-300 border border-amber-500/30">
@@ -371,16 +371,16 @@ export default function BusinessDashboardOverview() {
               </div>
 
               <p className="text-[11px] text-slate-300 leading-relaxed">
-                Want to protect your 5-star Google rating? With a ₹999 Growth Card, low ratings (1–3★) are intercepted privately here so you can resolve customer complaints before they reach Google Maps.
+                Want to protect your 5-star Google rating? With a Growth Plan card, low ratings (1–3★) are intercepted privately here so you can resolve customer complaints before they reach Google Maps.
               </p>
 
               <a
-                href="https://wa.me/917000485141?text=Hello%20ThinkAndCode!%20I%20want%20to%20order%20the%20₹999%20Growth%20Card%20with%20Smart%20Review%20Shield."
+                href="https://wa.me/917000485141?text=Hello%20ThinkAndCode!%20I%20want%20to%20upgrade%20my%20business%20to%20the%20Growth%20Card%20with%20Smart%20Review%20Shield."
                 target="_blank"
                 rel="noopener noreferrer"
                 className="block w-full py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 text-white font-bold text-xs text-center shadow-lg shadow-orange-600/30 transition-all active:scale-95"
               >
-                Upgrade to ₹999 Growth Card →
+                Upgrade to Growth Plan →
               </a>
             </div>
           )}
@@ -573,7 +573,7 @@ export default function BusinessDashboardOverview() {
                     Smart Review Shield — Private Feedback Inbox
                   </h3>
                   <span className="px-2 py-0.5 rounded text-[10px] font-extrabold uppercase bg-amber-500/20 text-amber-400 border border-amber-500/30">
-                    Growth ₹999 Shield Active
+                    Growth Shield Active
                   </span>
                 </div>
                 <p className="text-xs text-slate-400 mt-1">
@@ -703,7 +703,7 @@ export default function BusinessDashboardOverview() {
                   <div className="flex items-center gap-2">
                     <h3 className="font-extrabold text-lg text-white">Smart Review Shield</h3>
                     <span className="px-2.5 py-0.5 rounded text-[10px] font-extrabold uppercase bg-amber-500/20 text-amber-400 border border-amber-500/30">
-                      ₹999 Growth Plan Exclusive
+                      Growth Plan Exclusive
                     </span>
                   </div>
                   <p className="text-xs text-slate-400 mt-0.5">
@@ -713,12 +713,12 @@ export default function BusinessDashboardOverview() {
               </div>
 
               <a
-                href="https://wa.me/917000485141?text=Hello%20ThinkAndCode!%20I%20want%20to%20upgrade%20my%20business%20to%20the%20₹999%20Growth%20Card%20with%20Smart%20Review%20Shield."
+                href="https://wa.me/917000485141?text=Hello%20ThinkAndCode!%20I%20want%20to%20upgrade%20my%20business%20to%20the%20Growth%20Card%20with%20Smart%20Review%20Shield."
                 target="_blank"
                 rel="noopener noreferrer"
                 className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 text-white font-bold text-xs sm:text-sm shadow-lg shadow-orange-600/30 transition-all flex items-center gap-2 self-start sm:self-auto cursor-pointer"
               >
-                <span>🚀 Upgrade to ₹999 Growth Card</span>
+                <span>🚀 Upgrade to Growth Plan</span>
                 <span>→</span>
               </a>
             </div>

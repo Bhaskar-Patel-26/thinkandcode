@@ -117,7 +117,17 @@ export default function LandingPageBuilderPage() {
         throw new Error(data.error || 'Failed to save landing page');
       }
 
-      setNotification({ type: 'success', text: 'Landing page published successfully!' });
+      if (data.page) {
+        setActivePage(data.page);
+      }
+
+      setNotification({
+        type: 'success',
+        text:
+          data.linkedCardsCount > 0
+            ? `Landing page published & activated on ${data.linkedCardsCount} card(s)! QR/NFC scans will now open this page.`
+            : 'Landing page published successfully!',
+      });
       loadPages();
     } catch (err: any) {
       setNotification({ type: 'error', text: err.message });
