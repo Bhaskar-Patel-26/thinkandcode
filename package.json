@@ -9,7 +9,9 @@
     "lint": "eslint",
     "seed:admin": "tsx smartlink/scripts/seed-admin.ts",
     "seed:cards": "tsx smartlink/scripts/seed-cards.ts",
-    "clear:data": "tsx smartlink/scripts/clear-data.ts"
+    "clear:data": "tsx smartlink/scripts/clear-data.ts",
+    "backup:smartlink": "tsx smartlink/scripts/backup-smartlink.ts",
+    "restore:smartlink": "tsx smartlink/scripts/restore-smartlink.ts"
   },
   "dependencies": {
     "@google/genai": "^2.21.0",
